@@ -12,7 +12,10 @@
 - [x] 2026-11-02 [PRD-oppdatering](998-2026-11-02-12-00-00-prd-oppdatering.md) — FR-17–18 og Story 1.1–1.4 ferdig med samlet lokal Epic 1-akseptanse og dokumenterte tester (løst 2026-11-23). Kalenderens samlede brukertester og produksjonskontroller er egne punkter.
 - [ ] 2026-11-02 [PRD-oppdatering](998-2026-11-02-12-00-00-prd-oppdatering.md) — Fullføre ti-oppgavers akseptansetest og to eksterne brukertester før KI-trinnet.
 
-- [ ] 2026-11-02 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Epic 7 er ikke startet: avklar skjermgrenser, nettbrett, testenheter og samordne PRD/UX ved oppstart. Epic 1 er nå avsluttet lokalt.
+- [x] 2026-11-02 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Skjermgrenser, nettbrett og primærtestenhet avklart; PRD/UX samordnet og Stories 7.1–7.4 implementert lokalt (løst 2026-11-29).
 
 - [x] 2026-11-27 [Utseende og Story 3.5](994-2026-11-23-21-05-46-utseende-sluttkontroll.md) — Implementere Story 3.5 med UX-samordning, optimalisert landskapsbilde og dokumentert funksjons-/lesbarhetskontroll (løst lokalt 2026-11-27).
 - [x] 2026-11-27 [Visuell godkjenning av Story 3.5](994-2026-11-23-21-05-46-utseende-sluttkontroll.md) — Brukeren prøver fjellbakgrunnen, det mykere utseendet og den kompakte PC-visningen med hele måneden og de rundere kortene (godkjent av brukeren 2026-11-29).
+
+- [ ] 2026-11-29 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Story 7.5: faktisk Android Chrome-test av berøring, skjermtastatur, klokkeslettvelger og rotering etter publisering; noter telefon/nettleserversjon og visuell godkjenning. Automatisert mobilkontroll er utført med Chromium-emulering.
+
