@@ -19,3 +19,4 @@
 
 - [ ] 2026-11-29 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Story 7.5: faktisk Android Chrome-test av berøring, skjermtastatur, klokkeslettvelger og rotering etter publisering; noter telefon/nettleserversjon og visuell godkjenning. Automatisert mobilkontroll er utført med Chromium-emulering.
 
+- [ ] 2026-11-29 [Gjentakende oppgaver](990-2026-11-29-20-43-00-gjentakende-oppgaver.md) — Avklar månedsdato/stoppregelen og ferdigstill plan, implementasjon og tester for Epic 8. Gjentakelsesvalg og enkeltredigering er bekreftet; ingen appkode er endret ennå.
