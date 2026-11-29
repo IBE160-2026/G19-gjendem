@@ -295,3 +295,7 @@ Story 4.1 / FR-16 is complete and locally accepted. Given a supported year, show
 ## Epic 7 implementation — 29 November 2026
 
 User authorised the responsive calendar. Stories7.1–7.4 are implemented locally with PRD FR-19 / UX reconciliation. Story7.5 automated viewport/touch-emulation checks are recorded; real Android Chrome touch and keyboard acceptance remains open. This supersedes the original deferred-start instruction. See [verification](../implementation-artifacts/epic-7-verification.md). AI and broader Epic5 user trials remain separate.
+
+## Planned extensions — 29 November 2026
+
+The user approved saving a backlog overview: Epic 8 recurring tasks, Epic 9 task search, Epic 10 backup/recovery and Epic 11 week overview. See [the overview](epics-and-stories-overview.md) for benefits, proposed priority and decisions still needed. These additions are not implemented or detailed into ready-for-development stories. Complete the remaining Android acceptance first; AI remains in Epic 6.
