@@ -30,6 +30,7 @@ No package installation, account or API key is needed to run the current app. If
 
 - Month calendar with today marked, an expanded daily timetable and a separate list for that day's tasks without times.
 - Create, edit, complete, reopen and delete tasks, with optional descriptions and dates.
+- New dated tasks can repeat daily, weekly, fortnightly or monthly. Each occurrence can be edited, moved, completed or deleted independently. Monthly dates clamp in short months and return to the original day later. **Stopp gjentakelse** stops untouched occurrences after local today, retaining today, history, completed occurrences and individually edited future occurrences. There is no restart action.
 - Jobb (blue), Skole (yellow), Familie (green) and Ellers (light brown), with Ellers as the default.
 - **Vis kategori** filters month/day, upcoming, undated and completed views; **Vis alle** restores the overview. The past-unfinished review always spans all categories. **+ Ny kategori** saves a custom name and colour. Conflicts and cleanup still consider hidden categories.
 - **Administrer kategorier** edits names and colours with presets, custom colour and a preview. Save applies to all linked tasks, including completed tasks; Cancel discards the row's draft. Renamed Ellers remains the default.
@@ -102,7 +103,11 @@ For a quick manual check: create one dated task and one undated task, refresh an
 
 Source code and documentation are versioned on GitHub. **The tasks you enter are stored only in this browser**, using localStorage. They are not uploaded to GitHub, stored in a cloud database or synchronised across devices. Use the same browser profile and address: `localhost` and `127.0.0.1` have separate storage. Clearing browser/site data removes tasks; private browsing is not durable storage.
 
-The current app has no login, sharing, external calendar integration, automatic reminders or recurring tasks. Time intervals require a date and must start and end on that same day; overnight tasks are not supported. Narrow screens use a seven-column mobile month without horizontal scrolling, with vertical scrolling allowed. A selected day opens a large dialog; upcoming tasks appear below the calendar. PC keeps its left overview and inline day. AI credentials must never be added to public code or browser JavaScript when Stage 2 is built.
+The current app has no login, sharing, external calendar integration or automatic reminders. Time intervals require a date and must start and end on that same day; overnight tasks are not supported. Narrow screens use a seven-column mobile month without horizontal scrolling, with vertical scrolling allowed. A selected day opens a large dialog; upcoming tasks appear below the calendar. PC keeps its left overview and inline day. AI credentials must never be added to public code or browser JavaScript when Stage 2 is built.
+
+Recurrence uses finite series definitions and saved exceptions, without writing records during browsing. The upcoming recurrence preview covers today and the next 89 days; calendar month navigation shows later occurrences without ending the series. The past review displays an exact pending total and dated 90-day pages, beginning with the oldest pending task. Earlier/later controls and **Gå til eldste** retain access to history. Existing single tasks remain single; recurrence is selected only at creation.
+
+Run recurrence checks with `node --test app/recurrence.test.mjs` and, using the existing Playwright/local-server setup, `node app/recurrence-check.mjs`. Local implementation and emulated browser checks do not establish physical Android acceptance, Epic 5/7 completion or deployment.
 
 ## Project documentation
 

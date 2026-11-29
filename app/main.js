@@ -1,6 +1,7 @@
 import {categories, readCategories, addCategory, editCategory, dateKey, validDate, validTimes, conflictingIds, byTime, upcomingGroups, readTasks, addTask, changeTask, archiveCompleted, monthDays, storageKey} from './model.js';
 import {norwegianHolidays, holidayMinYear, holidayMaxYear} from './model.js';
 import {pastUnfinishedTasks} from './model.js';
+import {addSeries, stopSeries, recurrenceLabels, shiftDate, pastSummary, readState, resolveTasks} from './model.js';
 
 const calendar = document.querySelector('#calendar');
 const message = document.querySelector('#message');
@@ -44,6 +45,13 @@ mobileDay.addEventListener('cancel', event => {
 });
 let shown = new Date();
 let tasks = [];
+let hasSeries = false;
+let pastRangeEnd = null;
+const upcomingEnd = () => shiftDate(dateKey(new Date()),89);
+function taskRanges() {
+  return [{from:dateKey(new Date(shown.getFullYear(),shown.getMonth(),1)),to:dateKey(new Date(shown.getFullYear(),shown.getMonth()+1,0))},
+    {from:dateKey(new Date()),to:upcomingEnd()}];
+}
 let categoryList = [];
 let selectedCategory = '';
 const visibleTasks = () => tasks.filter(t => !selectedCategory || t.category === selectedCategory);
@@ -77,8 +85,16 @@ function announce(text, error = false) {
   }
 }
 function load() {
-  try { tasks = readTasks(localStorage); categoryList = readCategories(localStorage); blocked = false; }
+  try { loadProjection(); categoryList = readCategories(localStorage); blocked = false; }
   catch { blocked = true; announce('Vi kunne ikke lese de lagrede oppgavene. Ingen data er overskrevet. Prøv å laste siden på nytt eller sjekk nettleserens lagringsinnstillinger.', true); }
+}
+function loadProjection() {
+  const state=readState(localStorage);
+  hasSeries=Boolean(state.series?.length);
+  tasks=resolveTasks(state,taskRanges());
+  // Concrete tasks can be visible beyond the preview. Resolve their dates for conflicts only.
+  const conflictDates=tasks.filter(t=>t.date && t.start && !t.completed).map(t=>t.date);
+  conflicts=conflictingIds(resolveTasks(state,taskRanges(),conflictDates));
 }
 function canLeave() {
   if (saving) { announce('Vent litt mens oppgaven lagres.'); return false; }
@@ -92,7 +108,7 @@ async function persist(operation) {
     .map(node => [node, node.disabled]);
   controls.forEach(([node]) => { node.disabled = true; });
   try {
-    const write = () => { tasks = operation(); categoryList = readCategories(localStorage); };
+    const write = () => { operation(); loadProjection(); categoryList = readCategories(localStorage); };
     if (navigator.locks) await navigator.locks.request('smart-todo-save', write); else write();
     return true;
   } finally {
@@ -106,9 +122,9 @@ function writeError(error) {
     : 'Endringen ble ikke lagret. Teksten din er beholdt. Sjekk at nettleseren tillater lagring, og prøv igjen.';
 }
 function render() {
+  load();
   editorSnapshot = null;
   document.querySelector('#loose-editor').replaceChildren();
-  conflicts = conflictingIds(tasks);
   drawCategories();
   const year = shown.getFullYear(), month = shown.getMonth();
   const holidays=norwegianHolidays(year);
@@ -215,22 +231,42 @@ function refreshPastOverview() {
   const list = document.querySelector('#past-list');
   const error = document.querySelector('#past-error');
   try {
-    const pending = pastUnfinishedTasks(readTasks(localStorage));
+    const summary = pastSummary(localStorage);
+    const yesterday=shiftDate(dateKey(new Date()),-1);
+    const preferredEnd=pastRangeEnd ?? shiftDate(summary.earliest,89);
+    const rangeEnd=preferredEnd<yesterday ? preferredEnd : yesterday;
+    const rangeStart=shiftDate(rangeEnd,-89);
+    const pending = pastUnfinishedTasks(readTasks(localStorage,[{from:rangeStart,to:rangeEnd}]))
+      .filter(t=>!summary.hasSeries || (t.date>=rangeStart && t.date<=rangeEnd));
     const names = readCategories(localStorage);
     error.textContent = '';
     if (pastGlobalError && message.textContent === pastGlobalError) announce('');
     pastGlobalError = '';
-    notice.hidden = pending.length === 0;
-    const countText = `${pending.length} ${pending.length === 1 ? 'uferdig oppgave' : 'uferdige oppgaver'} fra før i dag`;
+    notice.hidden = summary.count === 0;
+    const countText = `${summary.count} ${summary.count === 1 ? 'uferdig oppgave' : 'uferdige oppgaver'} fra før i dag`;
     const count = document.querySelector('#past-count');
     if (count.textContent !== countText) count.textContent = countText;
-    document.querySelector('#past-heading').textContent = `Tidligere uferdige oppgaver (${pending.length})`;
-    const signature = JSON.stringify([pending,names]);
+    document.querySelector('#past-heading').textContent = `Tidligere uferdige oppgaver (${summary.count})`;
+    const signature = JSON.stringify([pending,names,rangeEnd,summary]);
     if (signature !== pastSignature) {
+      const focusedNavigation=document.activeElement?.closest('#past-range button')?.textContent;
       const active = list.contains(document.activeElement) ? document.activeElement : null;
       const focusedTask = active?.closest('[data-past-id]')?.dataset.pastId;
       const focusedAction = active?.dataset.action;
       list.replaceChildren();
+      document.querySelector('#past-range')?.remove();
+      if(summary.hasSeries) {
+        const controls=element('div',undefined,'recurrence-range');controls.id='past-range';
+        controls.hidden=pastEditorOpen();
+        controls.append(element('p',`Viser ${fullDate(rangeStart)}–${fullDate(rangeEnd)} (${pending.length} av ${summary.count}). Eldre oppgaver er fortsatt lagret.`));
+        for(const [label,target] of [['90 dager tidligere',shiftDate(rangeEnd,-90)],['90 dager senere',shiftDate(rangeEnd,90)],['Gå til eldste',shiftDate(summary.earliest,89)]]) {
+          const button=element('button',label);button.type='button';
+          button.disabled=label==='90 dager senere' ? rangeEnd>=yesterday : label==='Gå til eldste' ? rangeStart<=summary.earliest && summary.earliest<=rangeEnd : rangeStart<=summary.earliest;
+          button.addEventListener('click',()=>{if(saving || pastEditorOpen())return;pastRangeEnd=target<yesterday?target:yesterday;refreshPastOverview();});controls.append(button);
+        }
+        if(!pending.length)controls.append(element('p','Ingen uferdige oppgaver i denne perioden. Velg en annen periode.'));
+        list.before(controls);
+      }
       for (const task of pending) {
         const item = element('li', undefined, 'past-task');
         item.dataset.pastId=task.id;
@@ -255,14 +291,19 @@ function refreshPastOverview() {
         list.append(item);
       }
       pastSignature = signature;
+      if (focusedNavigation && pastDialog.open && !pastEditorOpen()) {
+        const target=[...document.querySelectorAll('#past-range button')].find(button=>button.textContent===focusedNavigation && !button.disabled);
+        const heading=document.querySelector('#past-heading');heading.tabIndex=-1;
+        (target ?? heading).focus();
+      }
       if (active && pastDialog.open && !pastEditorOpen()) {
         const item=[...list.children].find(node=>node.dataset.pastId===focusedTask);
         const target=[...(item?.querySelectorAll('button') ?? [])].find(node=>node.dataset.action===focusedAction);
         if(target)target.focus();else focusPastList();
       }
     }
-    if (!pending.length && pastDialog.open && !pastEditorOpen()) pastDialog.close();
-    return pending.length > 0;
+    if (!summary.count && pastDialog.open && !pastEditorOpen()) pastDialog.close();
+    return summary.count > 0;
   } catch {
     notice.hidden = true;
     list.replaceChildren(); pastSignature = '';
@@ -295,6 +336,7 @@ function focusPastList() {
 function finishPastEditor(status='') {
   document.querySelector('#past-editor').replaceChildren();
   document.querySelector('#past-list').hidden=false;
+  if(document.querySelector('#past-range'))document.querySelector('#past-range').hidden=false;
   dirty=false;editorSnapshot=null;
   load();render();
   document.querySelector('#past-status').textContent=status;
@@ -373,10 +415,12 @@ function drawCompleted() {
 }
 function redrawPreservingEditor() {
   const editor = document.querySelector('#editor'), snapshot = editorSnapshot;
+  const focused=editor?.contains(document.activeElement) ? document.activeElement : null;
   const scrollTop = document.querySelector('.timeline')?.scrollTop;
   if (editor) editor.remove();
   render();
   if (editor) { document.getElementById(editor.dataset.host).append(editor); editorSnapshot = snapshot; }
+  focused?.focus({preventScroll:true});
   if (scrollTop !== undefined && document.querySelector('.timeline')) document.querySelector('.timeline').scrollTop = scrollTop;
 }
 function drawUpcoming() {
@@ -389,7 +433,8 @@ function drawUpcoming() {
   sidebarDate = dateKey(new Date());
   sidebar.replaceChildren(element('h2', 'Min oversikt'));
   if (blocked) { sidebar.append(element('p', 'Oppgavene kunne ikke leses. Se meldingen ved kalenderen.', 'error')); return; }
-  const groups = upcomingGroups(visibleTasks());
+  const groups = upcomingGroups(visibleTasks().filter(t=>!t.recurrence || t.date<=upcomingEnd()));
+  if(hasSeries)sidebar.append(element('p',`Gjentakelser vises til ${fullDate(upcomingEnd())}. Bruk månedspilene i kalenderen for senere datoer.`, 'recurrence-info'));
   for (const [key, label, description] of [
     ['today', 'I dag', 'Det du har på planen i dag'],
     ['week', 'Denne uken', 'Resten av uken etter i dag'],
@@ -448,7 +493,7 @@ function taskCard(task, surface) {
   check.addEventListener('change', async () => {
     const completed = check.checked; check.checked = Boolean(task.completed);
     try {
-      if (!await persist(() => changeTask(localStorage, task.id, {completed}))) return;
+      if (!await persist(() => changeTask(localStorage, task.id, {completed}, task))) return;
       if (editorSnapshot?.id === task.id) {
         editorSnapshot.completed = completed;
         if (!completed && editorSnapshot.archived) editorSnapshot.archived = false;
@@ -567,6 +612,7 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
     if (!date) { undatedOpen = true; drawUndated(); }
   } else {
     document.querySelector('#past-list').hidden=true;
+    if(document.querySelector('#past-range'))document.querySelector('#past-range').hidden=true;
     document.querySelector('#past-action-error').textContent='';
     document.querySelector('#past-status').textContent='';
   }
@@ -578,6 +624,14 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
   editorSnapshot = original;
   panel.append(element('h3', `${existing ? 'Rediger oppgave' : 'Ny oppgave'} · ${fullDate(date)}`));
   const form = element('form');
+  const repetitionLabel=element('label','Gjentakelse','recurrence-field');
+  const repetition=element('select');repetition.name='recurrence';
+  repetition.setAttribute('aria-label','Gjentakelse');
+  repetition.append(new Option('Ingen gjentakelse',''));
+  for(const [value,label] of Object.entries(recurrenceLabels))repetition.append(new Option(label,value));
+  repetitionLabel.append(repetition);
+  if(!existing)form.append(repetitionLabel,element('p','Velg en startdato for gjentakelse. Fortsetter til du stopper den. Månedlig bruker siste dag i korte måneder, deretter den opprinnelige dagen.','recurrence-info'));
+  if(existing?.recurrence)form.append(element('p',`${recurrenceLabels[existing.recurrence.frequency]} · ${existing.recurrence.stoppedAfter ? `Stoppet etter ${fullDate(existing.recurrence.stoppedAfter)}.` : 'Fortsetter til du stopper gjentakelsen.'} Endring, sletting og fullføring gjelder bare denne forekomsten.`, 'recurrence-info'));
   const titleLabel = element('label', 'Hva skal du gjøre?');
   const title = element('input'); title.name = 'title'; title.required = true; title.maxLength = 200;
   title.placeholder = 'For eksempel: Levere rapport'; titleLabel.append(title);
@@ -610,6 +664,17 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
   const focusOrigin = () => (calendar.querySelector(`[data-date="${date}"] .add`) ?? document.querySelector('#undated-toggle')).focus();
   cancel.addEventListener('click', () => { if (canLeave()) { if(fromPast){finishPastEditor();return;} dirty = false; expandedDate = null; load(); render(); focusOrigin(); } });
   actions.append(save, cancel); form.append(titleLabel, descriptionLabel, fields, dateHelp, times, timeHelp, error, actions); panel.append(form);
+  if(original?.recurrence && !original.recurrence.stoppedAfter) {
+    const stop=element('button','Stopp gjentakelse','danger');stop.type='button';
+    stop.addEventListener('click',async()=>{
+      if(saving || !confirm(`Stoppe gjentakelsen etter i dag (${fullDate(dateKey(new Date()))})? Dagens og tidligere forekomster, fullførte forekomster og individuelt redigerte fremtidige forekomster beholdes. Ulagrede endringer i skjemaet forkastes. Serien kan ikke startes igjen.`))return;
+      try {
+        if(!await persist(()=>stopSeries(localStorage,original.recurrence.seriesId,original)))return;
+        if(fromPast){finishPastEditor('Gjentakelsen er stoppet.');return;}
+        dirty=false;expandedDate=null;render();announce('Gjentakelsen er stoppet.');focusOrigin();
+      }catch(failure){error.textContent=writeError(failure);}
+    });actions.append(stop);
+  }
   if (existing && !fromPast) {
     const remove = element('button', 'Slett oppgave', 'danger'); remove.type = 'button';
     remove.addEventListener('click', async () => {
@@ -629,6 +694,7 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
     const name = title.value.trim();
     if (!name) { error.textContent = 'Skriv en tittel på oppgaven.'; title.focus(); return; }
     if (dateInput.value && !validDate(dateInput.value)) { error.textContent = 'Velg en gyldig dato.'; return; }
+    if(!existing && repetition.value && !dateInput.value){error.textContent='Velg en startdato for gjentakelsen.';dateInput.focus();return;}
     if (!dateInput.value && (start.value || end.value)) {
       error.textContent = 'Velg en dato for klokkeslettene, eller fjern begge klokkeslett for å lagre uten dato.'; dateInput.focus(); return;
     }
@@ -645,7 +711,7 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
       const task = {id: original?.id ?? crypto.randomUUID(), title: name, description: description.value, date: dateInput.value, category: category.value, start: start.value, end: end.value};
       if (!await persist(() => original
         ? changeTask(localStorage, task.id, task, original)
-        : addTask(localStorage, task))) return;
+        : repetition.value ? addSeries(localStorage,task,repetition.value) : addTask(localStorage, task))) return;
       if(fromPast){finishPastEditor(`«${name}» er lagret.`);return;}
       if (task.date) shown = new Date(`${task.date}T12:00:00`); else undatedOpen = true;
       dirty = false; expandedDate = null;
@@ -804,7 +870,7 @@ function refreshToday() {
     cell.querySelector('.today-label')?.remove();
     if (current) cell.querySelector('.day-number').after(element('span', 'I dag', 'today-label'));
   }
-  if (!saving && sidebarDate !== today) drawUpcoming();
+  if (!saving && sidebarDate !== today) { load(); redrawPreservingEditor(); }
 }
 setInterval(refreshToday, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });

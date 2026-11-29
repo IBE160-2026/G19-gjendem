@@ -159,3 +159,7 @@ Approved visual refinement: 20px day-card corners, 6px gutters, light borders an
 ## Epic 7 responsive presentation — 29 November 2026
 
 At <=1000 CSS px use a compact seven-column month, short weekday labels, two task previews and a remaining-count control. Today's inset outline, category backgrounds, completion strikethrough, holiday flag/name and conflict cue remain. Untimed tasks precede the timetable in a near-full-screen day dialog. Upcoming periods move below the calendar. Above1000px retain PC arrangement; compact desktop rules still begin at1100px and from1600px allow a max1800px shell. This width-based rule also covers narrow tablets and zoomed windows; it is not browser sniffing. Preserve optional continuous grid/photo backgrounds and saved settings.
+
+## Recurrence presentation — 29 November 2026
+
+Use the existing Norwegian form styling for the new-task repetition select and a compact wrapping explanation for occurrence frequency/stopped state. Keep Stopp gjentakelse visually separate as an explicit destructive-action button beside ordinary editor actions. Range notices and history paging controls wrap at narrow widths and retain 44px controls. Preserve the compact PC month and the existing mobile day dialog; no separate series-management screen is introduced.

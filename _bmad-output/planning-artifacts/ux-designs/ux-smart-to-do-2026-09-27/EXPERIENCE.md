@@ -162,3 +162,11 @@ Story 3.5 now includes a closed month and main controls fitting the initial PC v
 ## Epic 7 mobile interactions — 29 November 2026
 
 Mobile day/date/remaining-count entry opens a native dialog. All task actions reuse the existing editor and save rules. Close/Escape returns to the month only after the existing discard confirmation when needed. Successful save closes the day; failed save retains the form. Width changes move the existing day DOM between dialog and inline row, preserving unsaved fields. Mobile untimed tasks are above the full-day timetable; upcoming periods follow the calendar in visual and focus order. Android Chrome is primary; real on-screen keyboard/user checks remain separate from viewport emulation.
+
+## Recurring task interactions — 29 November 2026
+
+New-task forms default to Ingen gjentakelse and offer Hver dag, Hver uke, Annenhver uke and Hver måned. Explain that recurrence needs a start date and continues until stopped. Monthly short-month dates clamp then return to the original day. Existing occurrences show their series frequency/stopped state and explain that ordinary actions affect only that occurrence; existing single tasks do not gain recurrence controls.
+
+Stopp gjentakelse is separate from Slett oppgave. Confirmation explains that untouched dates after local today stop while today, history, completed and individually edited future occurrences remain, that unsaved form edits are discarded on successful stop, and that no restart exists. Failed saves/stops retain drafts. Past-dialog stopping returns to the refreshed past list. The same editor moves between PC and mobile without reconstruction on resizing.
+
+Upcoming recurrence previews explicitly end after 90 days, with month navigation providing later dates. Past review displays an exact overall pending count and 90-day dated pages starting at the oldest pending task; earlier/later and oldest controls keep old tasks reachable. Page counts are distinct from the total. Completed exception records remain in Fullført and cleanup/reopening remains recoverable. No physical Android acceptance is implied by emulated browser checks.

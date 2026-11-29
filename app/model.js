@@ -94,6 +94,7 @@ export function readState(storage) {
   const displayNames=categoryDefinitions(data).map(c=>categoryKey(c.name));
   if (new Set(displayNames).size!==displayNames.length) throw new Error('Duplicate categories');
   if (new Set(names.map(categoryKey)).size !== names.length || !data.tasks.every(t => t && validateTask(t, names)) || new Set(data.tasks.map(t=>t.id)).size !== data.tasks.length) throw new Error('Invalid saved data');
+  validateSeries(data, names);
   return data;
 }
 export function readCategories(storage) {
@@ -109,7 +110,7 @@ export function editCategory(storage,id,name,color,expected) {
   storage.setItem(storageKey,JSON.stringify({...state,categoryOverrides:{...state.categoryOverrides,[id]:{name,color}}}));
   return state.tasks;
 }
-export function readTasks(storage) { return readState(storage).tasks; }
+export function readTasks(storage, ranges = []) { return resolveTasks(readState(storage), ranges); }
 function writeTasks(storage, state, tasks) {
   storage.setItem(storageKey, JSON.stringify({...state,tasks}));
   return tasks;
@@ -131,7 +132,7 @@ export function addCategory(storage, name, color) {
 export function addTask(storage, task) {
   const state = readState(storage);
   if (!validateTask(task,[...categories,...(state.customCategories ?? []).map(c=>c.name)])) throw new Error('Invalid task');
-  if (state.tasks.some(t => t.id === task.id)) throw new Error('Duplicate task');
+  if (state.tasks.some(t => t.id === task.id) || (state.series ?? []).some(s=>task.id.startsWith(occurrencePrefix(s.id)))) throw new Error('Duplicate task');
   return writeTasks(storage,state,[...state.tasks,task]);
 }
 export function monthDays(year, month) {
@@ -144,6 +145,8 @@ export function monthDays(year, month) {
 
 export function changeTask(storage, id, change, expected) {
   const state = readState(storage), tasks = state.tasks;
+  const series = (state.series ?? []).find(s=>id.startsWith(occurrencePrefix(s.id)));
+  if (series) return changeOccurrence(storage, state, series, id, change, expected);
   const index = tasks.findIndex(task => task.id === id);
   if (index === -1 || (expected && JSON.stringify(tasks[index]) !== JSON.stringify(expected))) {
     const error = new Error('Task changed in another tab'); error.code = 'conflict'; throw error;
@@ -161,6 +164,123 @@ export function changeTask(storage, id, change, expected) {
 
 export function archiveCompleted(storage) {
   const state = readState(storage), tasks = state.tasks;
+  if (state.series) state.series = state.series.map(s=>({...s,exceptions:s.exceptions.map(e=>e.task?.completed ? {...e,task:{...e.task,archived:true}} : e)}));
   const next = tasks.map(task => task.completed && !task.archived ? {...task, archived:true} : task);
   return writeTasks(storage,state,next);
+}
+
+export const recurrenceLabels = {daily:'Hver dag',weekly:'Hver uke',fortnightly:'Annenhver uke',monthly:'Hver måned'};
+const occurrencePrefix = id => `occurrence:${encodeURIComponent(id)}:`;
+const occurrenceId = (series, date) => occurrencePrefix(series.id) + date;
+// UTC is used only for arithmetic on date components, never to convert a local instant.
+const dayNumber = date => {const [y,m,d]=date.split('-').map(Number);return Date.UTC(y,m-1,d)/86400000;};
+export function shiftDate(date, days) {
+  const value=new Date((dayNumber(date)+days)*86400000);
+  return value.toISOString().slice(0,10);
+}
+function scheduledDate(series, index) {
+  if (series.frequency !== 'monthly') return shiftDate(series.task.date,index*({daily:1,weekly:7,fortnightly:14}[series.frequency]));
+  const [y,m,d]=series.task.date.split('-').map(Number), month=m-1+index;
+  const year=y+Math.floor(month/12), monthIndex=month%12;
+  return `${year}-${String(monthIndex+1).padStart(2,'0')}-${String(Math.min(d,new Date(year,monthIndex+1,0).getDate())).padStart(2,'0')}`;
+}
+// Number of scheduled slots on or before a date. Work is independent of series age.
+function slotsThrough(series, date) {
+  if (date < series.task.date) return 0;
+  if (series.frequency !== 'monthly') return Math.floor((dayNumber(date)-dayNumber(series.task.date))/({daily:1,weekly:7,fortnightly:14}[series.frequency]))+1;
+  const [y,m]=date.split('-').map(Number),[sy,sm]=series.task.date.split('-').map(Number);
+  const index=(y-sy)*12+m-sm;
+  return index+(scheduledDate(series,index)<=date ? 1 : 0);
+}
+function isSlot(series,date) { return validDate(date) && date>=series.task.date && scheduledDate(series,slotsThrough(series,date)-1)===date; }
+function validateSeries(state,names) {
+  if (state.series === undefined) return;
+  if (!Array.isArray(state.series) || new Set(state.series.map(s=>s?.id)).size!==state.series.length) throw new Error('Invalid series');
+  for (const s of state.series) {
+    if (!s || typeof s.id!=='string' || !s.id || (typeof s.frequency!=='string' || !Object.hasOwn(recurrenceLabels,s.frequency)) || !s.task || !validateTask(s.task,names) || !s.task.date || s.task.completed || s.task.archived || s.task.recurrence || !Array.isArray(s.exceptions) || (s.stoppedAfter!==undefined && !validDate(s.stoppedAfter)) || state.tasks.some(t=>t.id.startsWith(occurrencePrefix(s.id)))) throw new Error('Invalid series');
+    if (new Set(s.exceptions.map(e=>e?.originalDate)).size!==s.exceptions.length) throw new Error('Duplicate exceptions');
+    for (const e of s.exceptions) {
+      if (!e || !isSlot(s,e.originalDate) || typeof e.edited!=='boolean' || (e.retained!==undefined && typeof e.retained!=='boolean') || (e.task!==null && (!e.task || !validateTask(e.task,names) || e.task.id!==occurrenceId(s,e.originalDate) || e.task.recurrence))) throw new Error('Invalid exception');
+    }
+  }
+}
+const exceptionLookup = series => new Map(series.exceptions.map(e=>[e.originalDate,e]));
+function occurrence(series,date,exceptions=exceptionLookup(series)) {
+  if (!isSlot(series,date)) return null;
+  const exception=exceptions.get(date);
+  if (exception?.task===null) return null;
+  if (series.stoppedAfter && date>series.stoppedAfter && !exception?.retained && !exception?.edited) return null;
+  return {...(exception?.task ?? {...series.task,id:occurrenceId(series,date),date}),recurrence:{seriesId:series.id,originalDate:date,frequency:series.frequency,stoppedAfter:series.stoppedAfter ?? null}};
+}
+// Always retain concrete tasks/exceptions; only virtual occurrences need bounded projection.
+export function resolveTasks(state,ranges=[],dates=[]) {
+  if (!Array.isArray(ranges) || ranges.length>4 || ranges.some(r=>!validDate(r.from)||!validDate(r.to)||r.from>r.to||dayNumber(r.to)-dayNumber(r.from)>366)) throw new Error('Invalid recurrence range');
+  if (!Array.isArray(dates) || dates.some(date=>!validDate(date))) throw new Error('Invalid recurrence dates');
+  const requestedDates=new Set(dates);
+  const result=new Map(state.tasks.map(t=>[t.id,t]));
+  for (const s of state.series ?? []) {
+    const exceptions=exceptionLookup(s);
+    for (const date of new Set([...exceptions.keys(),...requestedDates])) {const task=occurrence(s,date,exceptions);if(task)result.set(task.id,task);}
+    for (const {from,to} of ranges) {
+      const end=s.stoppedAfter && s.stoppedAfter<to ? s.stoppedAfter : to;
+      const first=slotsThrough(s,from)-(isSlot(s,from)?1:0), last=slotsThrough(s,end);
+      for(let i=first;i<last;i++){const task=occurrence(s,scheduledDate(s,i),exceptions);if(task)result.set(task.id,task);}
+    }
+  }
+  return [...result.values()];
+}
+export function addSeries(storage,task,frequency) {
+  const state=readState(storage), series={id:task.id,task:{...task},frequency,exceptions:[]};
+  const next={...state,series:[...(state.series??[]),series]};
+  validateSeries(next,[...categories,...(state.customCategories??[]).map(c=>c.name)]);
+  storage.setItem(storageKey,JSON.stringify(next));return resolveTasks(next);
+}
+function stale() {const error=new Error('Task changed in another tab');error.code='conflict';throw error;}
+const snapshotEqual=(a,b)=>{
+  const ordered=value=>value && typeof value==='object' ? Array.isArray(value) ? value.map(ordered) : Object.fromEntries(Object.keys(value).sort().map(key=>[key,ordered(value[key])])) : value;
+  return JSON.stringify(ordered(a))===JSON.stringify(ordered(b));
+};
+function changeOccurrence(storage,state,series,id,change,expected) {
+  const date=id.slice(occurrencePrefix(series.id).length), current=occurrence(series,date);
+  if (!current || (expected && !snapshotEqual(current,expected))) stale();
+  const prior=series.exceptions.find(e=>e.originalDate===date);
+  let updated=null;
+  if (change!==null) {
+    const {recurrence,...plain}=current;
+    const {recurrence:ignored,...patch}=change;
+    updated={...plain,...patch,id};
+    if(change.completed===false && updated.archived)updated.archived=false;
+    if(!validateTask(updated,[...categories,...(state.customCategories??[]).map(c=>c.name)]))throw new Error('Invalid task');
+  }
+  const edited=prior?.edited || (change!==null && ['title','description','date','category','start','end'].some(key=>Object.hasOwn(change,key) && change[key]!==current[key]));
+  const exception={originalDate:date,task:updated,edited:Boolean(edited),...(prior?.retained?{retained:true}:{})};
+  series.exceptions=[...series.exceptions.filter(e=>e.originalDate!==date),exception];
+  storage.setItem(storageKey,JSON.stringify(state));return resolveTasks(state);
+}
+export function stopSeries(storage,seriesId,expected,now=new Date()) {
+  const state=readState(storage), series=(state.series??[]).find(s=>s.id===seriesId);
+  if(!series || series.stoppedAfter)stale();
+  if(expected && !snapshotEqual(occurrence(series,expected.recurrence?.originalDate??''),expected))stale();
+  series.stoppedAfter=dateKey(now);
+  series.exceptions=series.exceptions.map(e=>e.task && (e.task.completed || e.edited) ? {...e,retained:true} : e);
+  storage.setItem(storageKey,JSON.stringify(state));return resolveTasks(state);
+}
+export function pastSummary(storage,now=new Date()) {
+  const state=readState(storage), today=dateKey(now), yesterday=shiftDate(today,-1);
+  let count=state.tasks.filter(t=>t.date && t.date<today && !t.completed).length;
+  let earliest=state.tasks.filter(t=>t.date && t.date<today && !t.completed).map(t=>t.date).sort()[0] ?? today;
+  for(const s of state.series??[]) {
+    const end=s.stoppedAfter && s.stoppedAfter<yesterday?s.stoppedAfter:yesterday;
+    count+=slotsThrough(s,end);
+    const exceptions=exceptionLookup(s);
+    let index=0,first=s.task.date;
+    while(first<=end && exceptions.has(first))first=scheduledDate(s,++index);
+    if(first<=end && first<earliest)earliest=first;
+    for(const e of s.exceptions) {
+      if(e.originalDate<=end)count--;
+      const task=occurrence(s,e.originalDate,exceptions);
+      if(task?.date && task.date<today && !task.completed){count++;if(task.date<earliest)earliest=task.date;}
+    }
+  }
+  return {count,earliest,hasSeries:Boolean(state.series?.length)};
 }

@@ -1,8 +1,8 @@
 ---
 title: 'Epic 8: Recurring tasks'
 created: 2026-11-29
-status: planning
-implementationStatus: not-started
+status: implemented-awaiting-user-acceptance
+implementationStatus: implemented-locally
 ---
 
 # Epic 8 — Recurring tasks
@@ -34,7 +34,7 @@ As a user, I want occurrences to appear in the calendar and task overviews on th
 - Given a recurring activity, calendar navigation and reopening must not duplicate occurrences or silently terminate the series.
 - Given different views of the same occurrence, retain its identity and status consistently.
 - Given daylight-saving changes, keep the chosen local date/time rather than drifting by an hour or day.
-- Monthly short-month handling is an open user decision below.
+- Monthly anchors clamp to the last day of short months and return to the original day later.
 - Use finite queries for an unbounded series; never try to store an infinite set of tasks. Any bounded upcoming preview must clearly explain its range and provide access to later dates.
 
 ## Story 8.3 — Handle one occurrence independently
@@ -54,7 +54,7 @@ As a user, I want a separate, explicit stop action so the activity no longer rep
 - Distinguish stopping repetition from editing/deleting a single occurrence.
 - Preserve historical/completed occurrences; explain the exact affected date range before confirming.
 - Preserve saved state if stopping fails. Reloading must not restart a stopped series.
-- The cutoff and treatment of already edited future occurrences must be settled before implementation; no destructive default is assumed.
+- Stop after real local today, retaining today, past, completed and individually edited future occurrences. Completed future occurrences retained at stopping remain available even if later reopened. A stopped series cannot be restarted; create a new series instead.
 
 ## Story 8.5 — Verify recurrence across existing features
 
@@ -63,11 +63,13 @@ As a user, I want a separate, explicit stop action so the activity no longer rep
 - Verify task editing on PC and the mobile dialog, including error recovery and unsaved drafts.
 - Update PRD/UX/README and record expected versus actual results. Existing single-task data must remain readable without automatic destructive migration.
 
-## Open decisions
+## Confirmed decisions — 29 November 2026
 
-1. Monthly dates absent from a month: last day of that month, returning to the original day in longer months, or skip that month? User question sent; no answer recorded yet.
-2. Define the stop cutoff and handling of individually edited future occurrences before implementing the stop action.
+1. Clamp monthly dates to the last day of short months, retaining the original anchor.
+2. Stop untouched occurrences after local today, preserving history, today, completed occurrences and individually edited future occurrences. Completion alone is not a content edit. No restart or bulk editing.
 
 ## Delivery status
 
-Planning only. No app implementation or recurring-task data has been created. The stories above break down the approved goal; they are not a claim of completed implementation readiness.
+Stories 8.1–8.5 are implemented locally, independently reviewed; user acceptance remains. The model stores finite series and dated exceptions; navigation is read-only and expands only requested ranges. Upcoming recurrence previews cover 90 days with explicit calendar access to later dates. Past review retains exact totals and oldest-first 90-day pages, with earlier/later and oldest navigation. Existing single tasks remain single.
+
+Automated verification: 37 unit tests passed, including 11 recurrence cases; the recurrence Edge check passed at 1440px and 390px with fictional isolated data. It covers creation/validation, failed saves, draft resizing, future navigation, moved/deleted/completed occurrences, stop persistence and paged ancient history. All 20 existing browser regression checks passed; details are recorded in the implementation spec. Physical Android keyboard/touch acceptance, wider Epic 5/7 checks and production deployment are not claimed.

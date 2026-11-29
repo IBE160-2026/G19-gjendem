@@ -4,7 +4,7 @@
 
 ## Goal
 
-Let the user enter a regular work, family or study activity once and see its occurrences until explicitly stopping repetition. The authorised frequencies are daily, weekly, fortnightly and monthly. Editing and completion affect only the selected occurrence. The user authorised starting this extension while physical Android acceptance remains separately pending, superseding the earlier suggested delivery sequence and historical recurrence exclusion. Planning exists; implementation readiness still depends on the open monthly and stopping decisions below.
+Let the user enter a regular work, family or study activity once and see its occurrences until explicitly stopping repetition. The authorised frequencies are daily, weekly, fortnightly and monthly. Editing and completion affect only the selected occurrence. The user authorised starting this extension while physical Android acceptance remains separately pending, superseding the earlier suggested delivery sequence and historical recurrence exclusion. The user subsequently confirmed monthly clamping and the stop policy below.
 
 ## Stories
 
@@ -20,8 +20,8 @@ Let the user enter a regular work, family or study activity once and see its occ
 - A series has no required end date and continues until stopped. Calendar navigation and reopening must neither duplicate occurrences nor silently end repetition. Each occurrence must have consistent identity and status wherever it appears.
 - Changing an occurrence, including moving its date, must leave other occurrences and series settings intact. Completion, reopening and cleanup are independent per occurrence. Deleting one occurrence must not cause it to reappear later. Bulk series editing is outside this version.
 - Stop is a separate explicit action from editing or deleting one occurrence. Preserve historical and completed occurrences, explain the affected dates before confirmation, and retain the previous saved state on failure. A stopped series must remain stopped after reopening.
-- **Open monthly decision:** when the original day does not exist in a month, use that month's last day and return to the original day later, or skip the month. Neither option is approved yet.
-- **Open stopping decision:** define the cutoff and handling of already edited future occurrences before implementing stopping. Do not assume a destructive default.
+- **Confirmed monthly rule:** use the final day in short months and return to the original day in longer months.
+- **Confirmed stop rule:** stop untouched occurrences after real local today; retain today, past, completed and individually edited future occurrences.
 - Preserve existing completion visibility: checked and struck-through occurrences remain visible until cleanup. Cleanup hides completed items without deleting them; Fullført retains access and reopening restores them. Other occurrences remain unaffected.
 - Preserve category filtering, all-category conflict detection and the past-unfinished review. Conflicts involve only unfinished timed items on the same date; touching endpoints do not overlap. Never reschedule automatically. The past review includes incomplete dated items strictly before real local today, across categories and displayed months.
 - Verify recurrence boundaries, leap years, daylight-saving changes, independent edits, stop behaviour, reload persistence and integration with existing views. Keep existing single-task data readable. Update requirements, interaction documentation and user guidance with the delivered behaviour and actual verification evidence.
@@ -43,4 +43,4 @@ Let the user enter a regular work, family or study activity once and see its occ
 
 ## Cross-Story Dependencies
 
-Creation and occurrence display establish the shared identity and persistence behaviour needed for individual exceptions and stopping. Monthly behaviour must be settled before its date rules are final; stopping semantics must be settled before that action is implemented. Combined verification covers both new series and pre-existing single tasks across calendar, day, upcoming, past review and completed views. Epic 7 physical-device acceptance and Epic 5 user trials remain separate outstanding work; Epic 6 AI remains deferred.
+Creation and occurrence display establish the shared identity and persistence behaviour needed for individual exceptions and stopping. Both monthly and stopping rules were confirmed by the user on 29 November2026. Combined verification covers both new series and pre-existing single tasks across calendar, day, upcoming, past review and completed views. Epic 7 physical-device acceptance and Epic 5 user trials remain separate outstanding work; Epic 6 AI remains deferred.

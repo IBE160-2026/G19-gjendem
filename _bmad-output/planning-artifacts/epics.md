@@ -303,3 +303,7 @@ The user approved saving a backlog overview: Epic 8 recurring tasks, Epic 9 task
 ## Epic 8 planning — 29 November 2026
 
 User selected daily, weekly, fortnightly and monthly recurrence, editing/completion of one occurrence only, and repetition until explicitly stopped. [Epic8 stories](epic-8-recurring-tasks.md) record creation, occurrence display, individual changes, stopping and verification. Monthly short-month behaviour and precise stop semantics remain open. This authorises planning Epic8 now while the physical Android check remains pending separately; no recurrence implementation is claimed yet.
+
+## Epic 8 implementation — 29 November 2026
+
+The user subsequently confirmed monthly clamping with the original day restored in later months, and stopping after local today while retaining history, today, completed occurrences and individually edited future occurrences. Stories 8.1–8.5 are implemented and independently reviewed locally. This supersedes the open decisions and planning-only status above. Exact historical totals, bounded occurrence previews, individual changes, stopping and failed-save protection are covered by automated tests. See [implementation and review evidence](../implementation-artifacts/spec-8-recurring-tasks.md). User acceptance and physical Android checks remain separate; no deployment is claimed.

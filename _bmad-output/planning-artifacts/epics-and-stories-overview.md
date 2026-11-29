@@ -84,11 +84,11 @@ See [Epic 7 details and acceptance criteria](epic-7-responsive-calendar.md). Imp
 
 ## Planned extensions — approved for the backlog on 29 November 2026
 
-The user asked to save the following overview to GitHub. These epics are planned additions, not implemented features or implementation-ready stories. Agree detailed behaviour and acceptance criteria before coding. Finish the physical Android Chrome check in Story 7.5 first. Suggested priority among these extensions: backup/recovery, then recurrence; numbering does not prescribe delivery order. Epic 6 remains the existing AI epic and is not duplicated here.
+The user asked to save the following overview to GitHub. Epics 9–11 remain backlog additions needing detailed behaviour and acceptance criteria. The user subsequently authorised Epic 8 first and confirmed monthly/stop semantics, superseding the earlier suggested Android-first/backup-first sequence without closing Epic 5/7 checks. Epic 8 is implemented locally after independent review; user acceptance remains; see its detailed delivery record. Epic 6 remains the existing AI epic and is not duplicated here.
 
 | Epic | User benefit | Scope to refine before implementation |
 | --- | --- | --- |
-| **8 — Recurring tasks** | Enter regular work, family or study activities once. | Daily/weekly/monthly repetition and how editing or completing individual occurrences should work. |
+| **8 — Recurring tasks** | Enter regular work, family or study activities once. | Daily/weekly/fortnightly/monthly recurrence, individual occurrence changes and explicit stop; implemented locally, review complete, user acceptance pending. |
 | **9 — Task search** | Find a task without remembering its date. | Search titles and descriptions, including completed tasks; agree result presentation and filters. |
 | **10 — Backup and recovery** | Protect browser-local tasks and restore them from a downloaded file. | Export/import, validation and a safe choice for handling existing data. Agree whether categories and appearance are included. This is not automatic cross-device synchronisation. |
 | **11 — Week overview** | See timed activities and busy days with more space. | Switch between month and week while using the same saved tasks; agree mobile and PC presentation. |
