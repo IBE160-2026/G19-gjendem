@@ -1,15 +1,18 @@
 # Gjentakende oppgaver – Epic 8
 
-## 2026-11-29 kl. 20:43 — Matthew
+## 2026-11-29 kl. 21:12 — Matthew
 
 ### Oppgave
-Starte Epic 8. Brukeren valgte daglig, ukentlig, annenhver uke og månedlig, bare redigering av én forekomst, og gjentakelse til den stoppes.
+Implementere Epic 8 med daglig, ukentlig, annenhver uke og månedlig gjentakelse. Brukeren bekreftet siste dag i korte måneder og stopp etter lokal i dag med bevaring av historikk, fullførte og individuelt redigerte framtidige forekomster.
 
 ### Plan
-Undersøke lagringsmodell og eksisterende oppgaveflyt, dele opp i stories og avklare månedsgrenser/stopp før koding. [Utkast til implementasjonsplan](../../_bmad-output/implementation-artifacts/spec-8-recurring-tasks.md).
+Ferdigstille [implementasjonsplanen](../../_bmad-output/implementation-artifacts/spec-8-recurring-tasks.md), bygge serie og enkeltforekomster, gjennomføre uavhengig gjennomgang og teste gammel og ny funksjonalitet.
 
 ### Resultat
-Epic 8 har fem planlagte stories: opprette serie, vise forekomster, håndtere én forekomst, stoppe og teste. Lagret godkjente valg og kildekontekst. To avklaringer er sendt til brukeren og fortsatt ubesvart: siste dag kontra hopping over korte måneder, og stoppgrense/bevaring av egne framtidige endringer. Ingen appkode eller brukerdata endret; ingen nye tester kjørt. Planen er utkast, ikke klar for implementasjon. Lokalt lagret; ingen push i denne økten.
+Stories 8.1–8.5 er implementert lokalt i commit 4a86770. Gjentakelse velges på nye daterte oppgaver. Endring, flytting, sletting og avkrysning gjelder én forekomst. Egen stoppknapp bevarer avtalte oppgaver. Kalenderen viser senere måneder uten å lagre uendelig mange kopier; kommende gjentakelser har 90-dagers forhåndsvisning, og tidligere uferdige oppgaver har eksakt antall og perioder med navigasjon.
+
+Uavhengig gjennomgang avdekket feil ved framtidige konflikter, historikknavigasjon, fokus, periodeforklaring og oppslag i mange unntak. Alt er rettet; også fokus ved midnatt er bevart. 37 enhetstester og 21 nettleserkontroller består, med isolerte fiktive data og PC-/mobilbredder. PRD, UX, README og epic-oversikten er oppdatert. Ingen push eller publisering i denne økten. Brukerens kalenderdata er ikke endret av testene.
 
 ### Åpne punkter
-- Avklar månedsdato og stoppregelen, ferdigstill planen og implementer/test Epic 8. Dette er separat fra fysisk Android-kontroll i Epic 7.
+- Brukeren prøver gjentakelsene og gir tilbakemelding på arbeidsflyten.
+- Fysisk Android Chrome-kontroll fra Story 7.5 gjenstår; ta med gjentakelsesfeltet. Automatisert mobilkontroll erstatter ikke dette.

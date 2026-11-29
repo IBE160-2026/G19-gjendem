@@ -17,6 +17,8 @@
 - [x] 2026-11-27 [Utseende og Story 3.5](994-2026-11-23-21-05-46-utseende-sluttkontroll.md) — Implementere Story 3.5 med UX-samordning, optimalisert landskapsbilde og dokumentert funksjons-/lesbarhetskontroll (løst lokalt 2026-11-27).
 - [x] 2026-11-27 [Visuell godkjenning av Story 3.5](994-2026-11-23-21-05-46-utseende-sluttkontroll.md) — Brukeren prøver fjellbakgrunnen, det mykere utseendet og den kompakte PC-visningen med hele måneden og de rundere kortene (godkjent av brukeren 2026-11-29).
 
-- [ ] 2026-11-29 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Story 7.5: faktisk Android Chrome-test av berøring, skjermtastatur, klokkeslettvelger og rotering etter publisering; noter telefon/nettleserversjon og visuell godkjenning. Automatisert mobilkontroll er utført med Chromium-emulering.
+- [ ] 2026-11-29 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Story 7.5: faktisk Android Chrome-test av berøring, skjermtastatur, klokkeslettvelger, gjentakelsesfelt og rotering etter publisering; noter telefon/nettleserversjon og visuell godkjenning. Automatisert mobilkontroll er utført med Chromium-emulering.
 
-- [ ] 2026-11-29 [Gjentakende oppgaver](990-2026-11-29-20-43-00-gjentakende-oppgaver.md) — Avklar månedsdato/stoppregelen og ferdigstill plan, implementasjon og tester for Epic 8. Gjentakelsesvalg og enkeltredigering er bekreftet; ingen appkode er endret ennå.
+- [x] 2026-11-29 [Gjentakende oppgaver](990-2026-11-29-20-43-00-gjentakende-oppgaver.md) — Månedsdato og stoppregelen avklart; Epic 8 implementert, gjennomgått og automatisk testet (løst lokalt 2026-11-29).
+
+- [ ] 2026-11-29 [Gjentakende oppgaver](990-2026-11-29-20-43-00-gjentakende-oppgaver.md) — Brukeren prøver gjentakelsene og godkjenner arbeidsflyten; automatiserte tester og uavhengig gjennomgang er ferdige.
