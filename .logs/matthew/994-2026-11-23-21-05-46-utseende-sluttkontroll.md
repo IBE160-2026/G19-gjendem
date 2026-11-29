@@ -45,3 +45,17 @@ Story 3.5 «Mykere kalender med naturbakgrunn» er godkjent backlog, ikke implem
 **Resultat:** Story 3.5, PRD og UX oppdatert. Implementert og lagret i a1a114edeafbdbf823491339e914513fda626dd1. 26 enhetstester og fem nettlesersuiter bestod. Hele måneden og hovedknappene passer ved testede 1366x768 og 1920x1080, inkludert seks uker, varsel og flere oppgaver. Vis mer åpner eksisterende dagsvisning. Skjermbilde inspisert. Uavhengig gjennomgang avdekket lange helligdagsnavn som gikk over cellekanten og brutt kontrast etter nye omsluttende elementer; begge rettet og regresjonstestet. Ingen push eller publisering.
 
 **Åpent:** Brukerens visuelle godkjenning omfatter nå også den kompakte PC-visningen. Åpne skjemaer, timeplaner og små/forstørrede vinduer kan fortsatt kreve scrolling. Tidligere Epic 5-kontroller gjelder fortsatt.
+
+## 2026-11-29 kl. 19:59 — Matthew
+
+### Oppgave
+Implementere godkjent skisse med rundere dagsruter og mellomrom, og teste funksjonene etterpå.
+
+### Plan
+Justere CSS og høydeberegning for mellomrom, bevare dagens markering og bakgrunner, kontrollere skjermbilde og kjøre relevante funksjonstester.
+
+### Resultat
+20px hjørner, 6px mellomrom og myke skygger implementert; dagens blå/hvite markering beholdt. Godkjent skisse lagret i planleggingsmappen. 26 enhetstester og 11 nettlesersuiter bestod: oppgaver, PC-tilpasning, timeplan, sidepanel, fullført/rydding, kategorier, tidligere oppgaver, utseende, rutenettbilde, fjellbilde og helligdager. Seksukers skjermbilde på 1366x768 inspisert. Uavhengig gjennomgang fant at ny skygge kunne overstyre dagens ramme; rettet og testet. Eldre tester ble samordnet med kompakt oppgavevisning og Vis mer, samt ny gjennomskinnelig kortbakgrunn. Stabile redigeringsnavn beholdes med detaljer i tilgjengelig beskrivelse og verktøytips. Ingen brukerdata endret. Commit 880dc8c975e78c2a1a38fd4cfd0e1c7bbca8f38d. Ikke pushet.
+
+### Åpne punkter
+- Brukeren prøver den ferdige implementasjonen av de rundere rutene før visuell akseptanse. Tidligere Epic 5-kontroller gjenstår.
