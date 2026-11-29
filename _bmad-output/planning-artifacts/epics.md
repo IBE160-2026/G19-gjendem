@@ -299,3 +299,7 @@ User authorised the responsive calendar. Stories7.1–7.4 are implemented locall
 ## Planned extensions — 29 November 2026
 
 The user approved saving a backlog overview: Epic 8 recurring tasks, Epic 9 task search, Epic 10 backup/recovery and Epic 11 week overview. See [the overview](epics-and-stories-overview.md) for benefits, proposed priority and decisions still needed. These additions are not implemented or detailed into ready-for-development stories. Complete the remaining Android acceptance first; AI remains in Epic 6.
+
+## Epic 8 planning — 29 November 2026
+
+User selected daily, weekly, fortnightly and monthly recurrence, editing/completion of one occurrence only, and repetition until explicitly stopped. [Epic8 stories](epic-8-recurring-tasks.md) record creation, occurrence display, individual changes, stopping and verification. Monthly short-month behaviour and precise stop semantics remain open. This authorises planning Epic8 now while the physical Android check remains pending separately; no recurrence implementation is claimed yet.
