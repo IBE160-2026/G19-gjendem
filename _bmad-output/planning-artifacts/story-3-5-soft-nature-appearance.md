@@ -1,7 +1,7 @@
 # Story 3.5 — Mykere kalender med naturbakgrunn
 
 **Epic:** 3 — Tilpass kalenderens utseende  
-**Status:** Implementert og testet lokalt 27. november 2026; avventer brukerens visuelle godkjenning
+**Status:** Ferdig og visuelt godkjent av brukeren 29. november 2026
 **Avklart med brukeren:** 27. november 2026  
 **Forutsetning:** Bygger videre på godkjente Stories 3.1–3.4 og eksisterende FR-15.
 
@@ -56,3 +56,8 @@ Refinement implementation completed locally on 27 November 2026. See [desktop-fi
 The user approved [the rounded-card sketch](ux-designs/story-3-5/rounded-cards-mockup.png). Day cells now use 20px corners, 6px horizontal/vertical gaps, understated borders and soft shadows. Gaps and grid padding are included in the existing desktop height budget. Preserve the blue/white today outline, category colours, independent background images, holidays and all task actions. The sketch approves the design direction; the implemented result still needs the user's visual check.
 
 Rounded-card implementation tested locally on 29 November 2026: 26 unit tests and 11 browser suites passed. See [verification](../implementation-artifacts/spec-3-5-rounded-cards.md). The approved sketch is implemented; final user inspection of the live result remains pending.
+
+
+## Visuell godkjenning — 29. november 2026
+
+Brukeren bekreftet «bra. dette godkjenner jeg» etter implementasjon og tester av de rundere dagskortene. Story 3.5 er dermed godkjent. Tidligere omtale av ventende visuell kontroll ovenfor er historisk. Samlet brukertest i Epic 5 er fortsatt separat.

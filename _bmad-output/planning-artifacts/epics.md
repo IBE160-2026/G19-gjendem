@@ -252,7 +252,7 @@ These refreshes never create operating-system/background notifications. Display 
 
 ### Story 3.5: Mykere kalender med naturbakgrunn
 
-**Status — 27 November 2026:** Implemented and locally tested; user visual acceptance remains pending. Stories 3.1–3.4 retain their existing acceptance.
+**Status — 27 November 2026:** Implemented and locally tested; user visual acceptance was given on 29 November 2026. Stories 3.1–3.4 retain their existing acceptance.
 
 As a calendar user, I want a softer appearance with an optional mountain landscape while retaining my own images and colours, so that the calendar feels personal and remains easy to read.
 
@@ -287,3 +287,7 @@ Stories 1.1 and the read-only portion of 1.2 are implemented: counted notice, us
 ## Epic 1 action increment — 23 November 2026
 
 Story 1.3 now adds per-task completion and editing inside the same review window. Successful saves refresh the list; tasks rescheduled to another past date remain, and completed, undated or today/future tasks leave it. The window stays open for remaining tasks and closes when none remain, without deleting completed records. Cancel/discard protection, failed-save drafts, stale-edit protection and keyboard focus were verified in isolated browser checks. See [action evidence](../implementation-artifacts/spec-1-3-past-task-actions.md). Story 1.4 and full Epic 1 acceptance still require their final check; no production deployment is claimed.
+
+## Epic 4 acceptance — 29 November 2026
+
+Story 4.1 / FR-16 is complete and locally accepted. Given a supported year, show all 12 named holidays using that year's fixed and Easter-relative dates. Given coinciding dates, retain both names and one Norwegian flag. Given an unsupported year, show a visible coverage explanation and allow normal task entry. Given filters, custom colours/photos and holiday dates, preserve the holiday cues and user records. See [acceptance evidence](../implementation-artifacts/epic-4-acceptance.md). The earlier Epics 4–5 reconciliation note is superseded for Epic 4; broader Epic 5 acceptance remains pending.

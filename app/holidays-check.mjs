@@ -22,5 +22,18 @@ try {
  await page.screenshot({path:'app/test-results/holidays.png',fullPage:true});
  await page.locator('#previous').click();assert.equal(await page.locator('[data-date="2027-04-01"] .holiday-flag').count(),0);await page.locator('#previous').click();assert.match(await page.locator('[data-date="2027-03-28"] .holiday-name').innerText(),/Første påskedag/);
  assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.v1')),stored);assert.deepEqual(errors,[]);
- await context.close();console.log('Holiday UI passed: names/collision, red date, bottom-right flag, task entry, filters, expanded day, custom photo and storage preservation.');
+ // Both supported-year edges must explain missing holidays without blocking tasks.
+ for(const [date,step,expected,returnStep] of [['2099-12-15T12:00:00Z','#next','2100-01-01','#previous'],['1900-01-15T12:00:00Z','#previous','1899-12-01','#next']]){
+  await page.clock.setFixedTime(new Date(date));await page.reload();
+  assert.ok(await page.locator('.holiday-flag').count()>0);
+  await page.locator(step).click();assert.equal(await page.locator('.holiday-flag').count(),0);
+  assert.equal(await page.locator('#holiday-note').isVisible(),true);
+  assert.match(await page.locator('#holiday-note').innerText(),/1900–2099/);
+  await page.locator(`[data-date="${expected}"] .add`).click();assert.equal(await page.getByLabel('Hva skal du gjøre?',{exact:true}).isVisible(),true);
+  await page.getByRole('button',{name:'Avbryt',exact:true}).click();
+  await page.locator(returnStep).click();assert.equal(await page.locator('#holiday-note').evaluate(e=>e.classList.contains('outside-coverage')),false);
+  assert.ok(await page.locator('.holiday-flag').count()>0);
+ }
+ assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.v1')),stored);assert.deepEqual(errors,[]);
+ await context.close();console.log('Holiday UI passed: names/collision, red date, bottom-right flag, task entry, filters, expanded day, custom photo, both year boundaries and storage preservation.');
 }finally{await browser.close();}

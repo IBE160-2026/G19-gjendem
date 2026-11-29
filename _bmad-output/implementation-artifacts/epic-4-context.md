@@ -40,3 +40,7 @@ Keep the day number, add button and task controls reachable. A holiday cell rema
 ## Cross-Story Dependencies
 
 Epic 4 contains one story and can deliver independent value on the existing calendar. Its display must coexist with Epic 2 category controls and Epic 3 appearance preferences; those features must not lose their normal operation when holiday information is added. Epic 5 verifies the combined calendar result through the planned acceptance run, external user trials and startup checks. Epic 6 remains deferred until calendar acceptance.
+
+## Current state — 29 November 2026
+
+The earlier pre-implementation questions above are resolved by PRD FR-16 and the delivered implementation: 12 named annual holidays, current rules for 1900–2099, one Norwegian flag at bottom right, both coinciding names retained, no holiday task records. Story 4.1 is locally accepted; see epic-4-acceptance.md. The unsupported-year explanation is restored in compact desktop layout. Epic 5 user/production checks remain pending.

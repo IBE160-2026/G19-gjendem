@@ -69,6 +69,7 @@ function render() {
   drawCategories();
   const year = shown.getFullYear(), month = shown.getMonth();
   const holidays=norwegianHolidays(year);
+  document.querySelector('#holiday-note').classList.toggle('outside-coverage',year<holidayMinYear||year>holidayMaxYear);
   document.querySelector('#holiday-note').textContent=year<holidayMinYear||year>holidayMaxYear
     ? `Helligdager vises bare for ${holidayMinYear}–${holidayMaxYear}. Du kan fortsatt bruke kalenderen.`
     : 'Norsk flagg markerer navngitte hellig- og høytidsdager.';

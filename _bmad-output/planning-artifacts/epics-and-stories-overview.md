@@ -40,7 +40,7 @@ Category identity is stable across rename/recolour; the original Ellers stays th
 - **3.2 Calendar colour:** Change the background colour of the calendar and day cells.
 - **3.3 Retain preferences:** Remember appearance choices when the calendar is opened again.
 - **3.4 Reset appearance:** Restore the standard appearance without deleting tasks.
-- **3.5 Softer calendar with nature background:** Rounded surfaces, quieter grid lines and a selectable mountain/lake background, preserving existing customisation. [Detailed story](story-3-5-soft-nature-appearance.md). Implemented and locally tested 27 November 2026; user visual acceptance remains pending. See [implementation evidence](../implementation-artifacts/spec-3-5-soft-nature-appearance.md).
+- **3.5 Softer calendar with nature background:** Rounded surfaces, quieter grid lines and a selectable mountain/lake background, preserving existing customisation. [Detailed story](story-3-5-soft-nature-appearance.md). Implemented and locally tested 27 November 2026; user visual acceptance was given on 29 November 2026. See [implementation evidence](../implementation-artifacts/spec-3-5-soft-nature-appearance.md).
 
 Task category colours, red conflict cues and text remain readable. Surrounding and grid photos are independent, use cover cropping, and are processed locally with the documented image limits. Reset removes both photos and restores appearance defaults only; Save is required to retain it. Tasks, categories and their drafts remain unchanged.
 
@@ -48,7 +48,7 @@ Task category colours, red conflict cues and text remain readable. Surrounding a
 
 - **4.1 Holiday display:** Show Norwegian public holidays with names and a distinct marking for the selected year, including movable holidays. Allow normal task entry on these dates.
 
-Confirm the exact holiday set, supported year range and expected dates against authoritative sources before implementation. Holidays are calendar information, not user-created tasks.
+**Status — 29 November 2026:** Story 4.1 complete and locally accepted. Current annual rules cover 12 named holidays for 1900–2099, with Norwegian flags. See [acceptance evidence](../implementation-artifacts/epic-4-acceptance.md). Holidays remain separate from tasks.
 
 ## Epic 5 — Make the calendar ready for use
 
