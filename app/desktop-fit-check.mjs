@@ -16,6 +16,16 @@ try {
   assert.ok(bounds['.month-grid'].bottom<=await page.evaluate(()=>innerHeight),JSON.stringify(bounds));
   assert.ok(bounds['.calendar-actions'].bottom<=await page.evaluate(()=>innerHeight),JSON.stringify(bounds));
   assert.ok(bounds['#upcoming'].right<bounds['.month-grid'].left);
+  const today=page.locator('.day.is-today');
+  if(await today.count()){
+    const shadow=await today.evaluate(n=>getComputedStyle(n).boxShadow);
+    assert.match(shadow,/inset/);assert.match(shadow,/56, 109, 177/);
+  }
+  const cards=await page.locator('.month-grid>.week:first-child>.day').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,radius:parseFloat(getComputedStyle(n).borderTopLeftRadius)};}));
+  assert.equal(cards.length,7);assert.ok(cards.every(c=>c.radius>=18));
+  for(let i=1;i<cards.length;i++)assert.ok(cards[i].left-cards[i-1].right>=5,'Day cards have visible horizontal gaps');
+  const rows=await page.locator('.month-grid>.week').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom};}));
+  for(let i=1;i<rows.length;i++)assert.ok(rows[i].top-rows[i-1].bottom>=5,'Weeks have visible vertical gaps');
   for(const id of ['appearance-toggle','completed-toggle','category-filter'])assert.ok(await page.locator('#'+id).isVisible());
  };
  assert.equal(await page.locator('.month-grid>.week').count(),6);await checkFit();

@@ -13,7 +13,7 @@ try {
  await open();await page.locator('#appearance-grid-image').setInputFiles(file);await page.locator('#appearance-grid-state').filter({hasText:'valgt'}).waitFor();
  assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.appearance.v1')),null);
  assert.equal(await page.locator('.month-grid').count(),1);assert.match(await page.locator('.month-grid').evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/jpeg/);
- assert.equal(await page.locator('.day').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await page.locator('.day').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.12)');
  assert.equal(await page.locator('.day-number').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
  assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
  await page.locator('#appearance-cancel').click();assert.equal(await page.locator('.month-grid').evaluate(el=>getComputedStyle(el).backgroundImage),'none');

@@ -151,3 +151,7 @@ Use the approved mountain mockup as visual direction: rounded panels, controls a
 ## Desktop first-screen refinement — 27 November 2026
 
 The user approved a compact PC header and pending-task notice, a shared month/category/navigation row, viewport-aware week heights and a grouped action bar. At widths from 1100 CSS px the month shows two compact task previews and an accessible overflow button that opens the existing day view. Full task labels, time ranges and categories remain in tooltips/accessibility names and the full day/editor. Holiday flags retain bottom-right placement. Additional categories are keyboard-scrollable. Smaller viewports retain natural layout; expanded days, editors, user-expanded lists and zoom may scroll. The previous instruction to preserve PC placement means preserving the left overview and interaction model, not retaining oversized spacing. Target verification: 1366x768 and 1920x1080 CSS px.
+
+### Rounded cards — 29 November 2026
+
+Approved visual refinement: 20px day-card corners, 6px gutters, light borders and soft external shadows. Preserve the blue/white inset today indicator on top of the new shadow. Account for gutters in the desktop month-height budget and preserve existing background colours and continuous-grid photo. See ../story-3-5/rounded-cards-mockup.png for the approved direction.

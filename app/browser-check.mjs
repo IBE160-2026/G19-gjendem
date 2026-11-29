@@ -16,7 +16,8 @@ try {
   await page.getByLabel('Kategori', {exact:true}).selectOption('Jobb');
   await page.getByRole('button', {name:'Lagre oppgave'}).click();
   await page.waitForSelector('#editor', {state:'detached'});
-  assert.equal(await page.locator('.week .task.jobb').innerText(), 'Skrive rapport\nJobb');
+  assert.equal(await page.locator('.week .task.jobb .task-title').innerText(), 'Skrive rapport');
+  assert.match(await page.locator('.week .task.jobb .task-edit').getAttribute('aria-description'), /Jobb/);
   await page.reload(); assert.equal(await page.locator('.week .task').count(), 1);
   const month = await page.locator('#month').innerText();
   await page.getByRole('button', {name:'Neste måned'}).click();

@@ -379,7 +379,7 @@ function taskCard(task, surface) {
   edit.append(element('span', task.title, 'task-title'), element('small', `${task.start ? `${task.start}–${task.end} · ` : ''}${categoryName(task.category)}`));
   if(surface==='month'){
     const detail=`${task.title}${task.start ? ` · ${task.start}–${task.end}` : ''} · ${categoryName(task.category)}${conflicts.has(task.id)?' · Overlapper':''}`;
-    edit.title=detail;edit.setAttribute('aria-label',`Rediger ${detail}`);
+    edit.title=detail;edit.setAttribute('aria-description',detail);
     if(task.start)edit.append(element('span',task.start,'month-time'));
   }
   if (surface.startsWith('sidebar-')) {

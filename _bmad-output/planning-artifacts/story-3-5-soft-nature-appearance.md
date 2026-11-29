@@ -50,3 +50,9 @@ The user approved fitting the closed month and main controls into the first PC v
 Acceptance: at 1366×768 and 1920×1080 CSS viewports, with normal categories, a six-week month, past notice and multiple tasks, the last calendar row and primary controls are visible without page scrolling. Additional tasks remain accessible through the day view. Resizing must not lose drafts, change stored data or trap focus. Overflowing categories and zoom must remain reachable rather than clipped. Fresh verification and user visual acceptance are required.
 
 Refinement implementation completed locally on 27 November 2026. See [desktop-fit verification](../implementation-artifacts/spec-3-5-desktop-fit.md). User visual acceptance is still pending.
+
+## Rounded day-card refinement — 29 November 2026
+
+The user approved [the rounded-card sketch](ux-designs/story-3-5/rounded-cards-mockup.png). Day cells now use 20px corners, 6px horizontal/vertical gaps, understated borders and soft shadows. Gaps and grid padding are included in the existing desktop height budget. Preserve the blue/white today outline, category colours, independent background images, holidays and all task actions. The sketch approves the design direction; the implemented result still needs the user's visual check.
+
+Rounded-card implementation tested locally on 29 November 2026: 26 unit tests and 11 browser suites passed. See [verification](../implementation-artifacts/spec-3-5-rounded-cards.md). The approved sketch is implemented; final user inspection of the live result remains pending.
