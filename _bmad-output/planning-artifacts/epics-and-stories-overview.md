@@ -72,7 +72,7 @@ No AI provider, model or implementation has been selected. Free-text interpretat
 
 ## Epic 7 — Adapt the calendar to mobile and larger PC screens
 
-**Status:** Approved backlog, not started. Recorded 2 November 2026 at the user's request; do not start implementation now. The existing work order remains unchanged: resume the pending past-unfinished review (Epic 1 / PRD FR-17–18). Epic numbers are stable identifiers, not a revised delivery sequence. Scheduling Epic 7 relative to the remaining acceptance work and deferred AI will be settled later.
+**Status (29 November 2026):** Started at the user's request. Stories 7.1–7.4 implemented locally. Story 7.5 automated responsive checks are recorded; physical Android Chrome touch/keyboard acceptance remains pending. AI remains deferred until calendar acceptance.
 
 - **7.1 Mobile month:** Keep the entire month as the mobile start view, with all seven weekday columns visible. Show up to two shortened task previews per day and the actual remaining count, for example "+3 flere".
 - **7.2 Mobile day:** Tapping a day opens a near-full-screen day view with all that day's tasks. Untimed tasks appear above the timetable; closing returns to the month. This presentation applies only on mobile.
@@ -80,7 +80,7 @@ No AI provider, model or implementation has been selected. Free-text interpretat
 - **7.4 Preserve PC and use larger screens:** Retain the existing PC layout, left sidebar and in-calendar expanded-day behaviour. Let the calendar use more width on larger PC screens without changing that arrangement.
 - **7.5 Screen and interaction checks:** Verify the agreed layouts and task flows on mobile and PC, including touch input and the mobile keyboard. Ensure category colours, holidays, appearance settings, completion and conflict indicators remain usable.
 
-See [Epic 7 details and acceptance criteria](epic-7-responsive-calendar.md). This is a scoped record of approved discussion, not a completed full BMAD implementation-readiness workflow. No app code changes or new synchronisation features are authorised by this planning entry.
+See [Epic 7 details and acceptance criteria](epic-7-responsive-calendar.md). Implementation follows the approved scope and PRD/UX reconciliation. See ../implementation-artifacts/epic-7-verification.md for evidence and remaining device acceptance; no synchronisation features were added.
 
 ## Relationship to existing plans (historical overview)
 

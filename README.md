@@ -102,7 +102,7 @@ For a quick manual check: create one dated task and one undated task, refresh an
 
 Source code and documentation are versioned on GitHub. **The tasks you enter are stored only in this browser**, using localStorage. They are not uploaded to GitHub, stored in a cloud database or synchronised across devices. Use the same browser profile and address: `localhost` and `127.0.0.1` have separate storage. Clearing browser/site data removes tasks; private browsing is not durable storage.
 
-The current app has no login, sharing, external calendar integration, automatic reminders or recurring tasks. Time intervals require a date and must start and end on that same day; overnight tasks are not supported. The desktop calendar may require horizontal scrolling on narrow screens. AI credentials must never be added to public code or browser JavaScript when Stage 2 is built.
+The current app has no login, sharing, external calendar integration, automatic reminders or recurring tasks. Time intervals require a date and must start and end on that same day; overnight tasks are not supported. Narrow screens use a seven-column mobile month without horizontal scrolling, with vertical scrolling allowed. A selected day opens a large dialog; upcoming tasks appear below the calendar. PC keeps its left overview and inline day. AI credentials must never be added to public code or browser JavaScript when Stage 2 is built.
 
 ## Project documentation
 
@@ -121,3 +121,6 @@ Story 3.5: the bundled mountain image is available independently for surrounding
 Desktop refinement: Story 3.5 also fits the closed month and action bar into tested ordinary PC viewports. `node app/desktop-fit-check.mjs` checks five/six-week months at 1366x768 and 1920x1080, compact past notice, two previews plus Vis mer, a dense holiday, day opening/closing and draft preservation across resizing. Open forms/day views and small or zoomed windows can still scroll. User visual acceptance was given on 29 November 2026.
 
 Epic 4 / FR-16 is locally accepted on 29 November 2026: [holiday verification](_bmad-output/implementation-artifacts/epic-4-acceptance.md). The outside-coverage explanation is visible on PC as well as smaller screens. Story 3.5 has the user's visual approval. Broader calendar user trials and production checks remain pending.
+
+
+Epic7 responsive layout: Stories7.1–7.4 implemented locally. Use `node app/responsive-check.mjs` with the same Playwright setup and local server as other browser checks. [Verification and device limitations](_bmad-output/implementation-artifacts/epic-7-verification.md). Physical Android Chrome keyboard/touch acceptance is still pending; mobile and PC store separate tasks per browser/site.

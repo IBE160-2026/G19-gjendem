@@ -133,3 +133,7 @@ Story 3.5 desktop refinement (27 November 2026): fit the closed month and main c
 ## Acceptance update — 29 November 2026
 
 FR-15 / Story 3.5 was visually approved by the user after the rounded-card implementation. FR-16 / Epic 4 is locally accepted after renewed date, display, year-boundary and task-preservation checks. The compact PC layout had hidden the outside-coverage explanation; this was corrected and tested at both coverage boundaries. See ../../../implementation-artifacts/epic-4-acceptance.md. Calendar-wide user trials, production checks and Epic 7 remain separate.
+
+## Responsive contract — 29 November 2026
+
+Epic 7 is now authorised. FR-19: at widths up to 1000 CSS px, show seven month columns without horizontal scrolling, two shortened task previews and the remaining count. A day opens a near-full-screen dialog with untimed tasks above the timetable; closing protects unsaved edits. Upcoming periods are below the calendar. Wider screens retain the left overview and inline day; from1600px the shell can grow to1800px. Narrow tablets/windows follow the width-based mobile layout. Resizing preserves drafts, saved tasks and appearance. This supersedes desktop-only wording of FR-11/13 on narrow screens. Android Chrome is the primary target; physical touch/keyboard acceptance must be distinguished from emulated checks. No cross-device sync is added.

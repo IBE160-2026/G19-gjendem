@@ -160,6 +160,78 @@ button{border-radius:12px}
 .has-grid-image .month-grid .day{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
 .month-grid .day.is-today{box-shadow:inset 0 0 0 2px #386db1,inset 0 0 0 4px #fff,0 2px 4px rgba(30,51,73,.08)}
 .calendar-card>#holiday-note.outside-coverage{display:block}
+.weekday-short{display:none}
+#mobile-day{width:calc(100% - 16px);max-width:980px;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);padding:0;border:1px solid #aab7c4;border-radius:18px;background:#f7f9fc;color:#25313d;overflow:auto;overscroll-behavior:contain}
+#mobile-day::backdrop{background:rgba(15,25,40,.65)}
+#mobile-day-message{padding:8px 12px;margin:0}
+#mobile-day-message:empty{display:none}
+body:has(#mobile-day[open]){overflow:hidden}
+@media(max-width:1000px){
+ .shell{padding:12px 8px}
+ .app-header,.custom-surround .app-header{padding:12px;margin-bottom:12px}
+ .app-header h1{font-size:24px}
+ .app-header .eyebrow,.app-header p:not(.eyebrow),.local-badge{display:none}
+ .workspace{grid-template-columns:minmax(0,1fr);gap:14px}
+ .calendar-card{border-radius:20px}
+ .toolbar{padding:12px;gap:8px;flex-wrap:wrap}
+ .toolbar h2{font-size:20px}
+ .toolbar .eyebrow{display:none}
+ nav{gap:4px}nav button{min-height:44px;min-width:44px;padding:8px}
+ .legend{padding:0 12px 10px;gap:6px}
+ #calendar{min-width:0}
+ .calendar-scroll{overflow:visible}
+ .weekday-full{display:none}.weekday-short{display:inline}
+ .weekdays{font-size:11px;column-gap:3px;padding:8px 2px}
+ .month-grid{padding:2px}
+ .month-grid>.week{column-gap:3px;margin-top:3px}
+ .month-grid .day,.month-grid .day:last-child{border-radius:12px;min-height:124px;padding:3px 2px}
+ .day-heading{display:flex;flex-wrap:wrap;gap:0;margin:0;align-content:flex-start}
+ .day-number{font-size:12px;min-width:0;min-height:28px;padding:2px 4px;flex:1}
+ .day .add{font-size:16px;min-width:24px;width:24px;height:28px;margin-left:auto}
+ .today-label{font-size:9px;padding:0 2px;order:3;width:100%;text-align:center}
+ .day .task{margin-top:3px;padding:2px 1px;border-left-width:3px;gap:0;font-size:11px;min-width:0}
+ .day .task-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;font-weight:500}
+ .day .task small,.day .task input,.day .month-overflow,.day .month-time{display:none}
+ .day .conflict .task-title::before{content:'! ';font-weight:800}
+ .day .month-more{display:block;width:100%;font-size:0;padding:3px 0;min-height:28px;border:0;background:#fff;color:#245790;margin-top:2px}
+ .day .month-more::after{content:attr(data-mobile-label);font-size:10px}
+ .day.holiday{padding-bottom:20px}
+ .day .holiday-name{display:block;font-size:9px;line-height:12px;padding:1px;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .holiday-flag{bottom:2px;right:3px;transform:scale(.65);transform-origin:bottom right}
+ .calendar-actions{padding:14px 12px}
+ .calendar-actions .category-tools,.calendar-actions .tidy-toolbar{padding:0 0 12px;gap:8px}
+ .calendar-actions button,.calendar-actions select{min-height:44px;font-size:14px}
+ .hint{margin:12px;font-size:12px}
+ .completed-panel{margin:0 10px 14px;padding:12px}
+ #loose-editor:has(.editor){margin:0 10px 14px}
+ .editor{padding:12px}
+ .fields{grid-template-columns:minmax(0,1fr);gap:12px}
+ .editor input,.editor select,.editor textarea{font-size:16px}
+ .editor button,.time-picker-toggle,.untimed>button{min-height:44px}
+ .time-chooser .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .day-layout{display:flex;flex-direction:column;gap:18px}
+ .untimed{border-left:0;padding:0 0 18px;border-bottom:1px solid #dce1e6}
+ .expanded-day{padding:12px;border:0}
+ .day-toolbar{gap:8px;align-items:flex-start;position:sticky;top:0;z-index:2;background:#f7f9fc;padding:6px 0}
+ .day-toolbar h3{font-size:18px;overflow-wrap:anywhere}
+ .day-close{min-height:44px;flex-shrink:0;padding:8px}
+ .timeline{max-height:none;overflow:visible}
+ .time-slot{grid-template-columns:70px minmax(0,1fr);gap:6px;padding:8px 6px}
+ .time-add{min-height:44px}
+ #upcoming{display:block;padding:16px}
+ #upcoming .period+.period{border-top:1px solid #dce1e6;padding-top:16px;margin-top:16px}
+ #upcoming .period-toggle{min-height:44px}
+ #past-dialog{padding:12px;width:calc(100% - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}
+ .past-header{gap:8px}.past-header h2{font-size:20px}
+ .category-row{max-width:100%}
+}
+@media(max-width:520px){
+ .day-heading{display:grid;grid-template-columns:minmax(0,1fr)}
+ .day-number{width:100%;min-height:28px}
+ .day .add{justify-self:end;margin:0}
+ .today-label{order:0}
+}
+@media(min-width:1600px){.shell{max-width:1800px}}
 @media(min-width:1100px){
  .month-grid>.week{min-height:max(76px,calc((var(--month-height,480px) - 8px - (var(--week-count,6) - 1)*6px)/var(--week-count,6)))}
  .month-grid .day-heading{padding:0 3px}

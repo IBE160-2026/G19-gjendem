@@ -291,3 +291,7 @@ Story 1.3 now adds per-task completion and editing inside the same review window
 ## Epic 4 acceptance — 29 November 2026
 
 Story 4.1 / FR-16 is complete and locally accepted. Given a supported year, show all 12 named holidays using that year's fixed and Easter-relative dates. Given coinciding dates, retain both names and one Norwegian flag. Given an unsupported year, show a visible coverage explanation and allow normal task entry. Given filters, custom colours/photos and holiday dates, preserve the holiday cues and user records. See [acceptance evidence](../implementation-artifacts/epic-4-acceptance.md). The earlier Epics 4–5 reconciliation note is superseded for Epic 4; broader Epic 5 acceptance remains pending.
+
+## Epic 7 implementation — 29 November 2026
+
+User authorised the responsive calendar. Stories7.1–7.4 are implemented locally with PRD FR-19 / UX reconciliation. Story7.5 automated viewport/touch-emulation checks are recorded; real Android Chrome touch and keyboard acceptance remains open. This supersedes the original deferred-start instruction. See [verification](../implementation-artifacts/epic-7-verification.md). AI and broader Epic5 user trials remain separate.

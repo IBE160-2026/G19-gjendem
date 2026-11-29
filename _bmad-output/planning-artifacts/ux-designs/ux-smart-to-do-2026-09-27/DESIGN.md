@@ -155,3 +155,7 @@ The user approved a compact PC header and pending-task notice, a shared month/ca
 ### Rounded cards — 29 November 2026
 
 Approved visual refinement: 20px day-card corners, 6px gutters, light borders and soft external shadows. Preserve the blue/white inset today indicator on top of the new shadow. Account for gutters in the desktop month-height budget and preserve existing background colours and continuous-grid photo. See ../story-3-5/rounded-cards-mockup.png for the approved direction.
+
+## Epic 7 responsive presentation — 29 November 2026
+
+At <=1000 CSS px use a compact seven-column month, short weekday labels, two task previews and a remaining-count control. Today's inset outline, category backgrounds, completion strikethrough, holiday flag/name and conflict cue remain. Untimed tasks precede the timetable in a near-full-screen day dialog. Upcoming periods move below the calendar. Above1000px retain PC arrangement; compact desktop rules still begin at1100px and from1600px allow a max1800px shell. This width-based rule also covers narrow tablets and zoomed windows; it is not browser sniffing. Preserve optional continuous grid/photo backgrounds and saved settings.

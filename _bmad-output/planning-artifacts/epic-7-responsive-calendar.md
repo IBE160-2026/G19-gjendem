@@ -1,14 +1,18 @@
 ---
 title: "Epic 7: Adapt the calendar to mobile and larger PC screens"
 created: 2026-11-02
-status: approved-backlog
-implementationStatus: not-started
+status: in-progress
+implementationStatus: implemented-awaiting-device-acceptance
 source: confirmed user discussion on 2026-11-02
 ---
 
 # Epic 7 — Adapt the calendar to mobile and larger PC screens
 
-## Goal and sequencing
+## Current status — 29 November 2026
+
+User authorised implementation and selected Android Chrome as primary target. Stories 7.1–7.4 are implemented locally; Story 7.5 has automated viewport/touch-emulation checks, with physical Android keyboard/touch acceptance still pending. PRD FR-19 and UX were reconciled. Width-based mobile mode applies up to 1000 CSS px, including narrow tablets/windows; PC mode remains above that. From1600px the shell can grow to1800px. No data migration or sync. See [verification](../implementation-artifacts/epic-7-verification.md).
+
+## Goal and sequencing (original planning record)
 
 Use the calendar comfortably in a mobile browser and on larger PC screens while preserving the existing PC experience. The user approved the behaviour below and explicitly deferred implementation. Continue the previous work order, starting with the pending past-unfinished review in Epic 1 (PRD FR-17–18). Epic 7 does not replace that next task. Its placement relative to final calendar acceptance and Epic 6 remains to be scheduled; AI remains deferred until calendar acceptance.
 

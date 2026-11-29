@@ -4,6 +4,44 @@ import {pastUnfinishedTasks} from './model.js';
 
 const calendar = document.querySelector('#calendar');
 const message = document.querySelector('#message');
+const mobileLayout = matchMedia('(max-width:1000px)');
+const mobileDay = document.querySelector('#mobile-day');
+// Move existing nodes across layouts: form values and their listeners survive rotation.
+function placeDay() {
+  const panel = document.querySelector('#expanded-day');
+  const row = calendar.querySelector(`[data-date="${expandedDate}"]`)?.parentElement;
+  const active = document.activeElement;
+  const focusedInside = panel?.contains(active);
+  const layout = panel?.querySelector('.day-layout');
+  const untimed = layout?.querySelector('.untimed');
+  if (untimed) {
+    if (mobileLayout.matches) layout.prepend(untimed);
+    else layout.append(untimed);
+  }
+  if (panel && row && mobileLayout.matches && !document.querySelector('#past-dialog').open) {
+    mobileDay.append(panel);
+    if (!mobileDay.open) {
+      document.querySelector('#mobile-day-message').textContent = '';
+      mobileDay.showModal();
+    }
+  } else {
+    if (mobileDay.open) mobileDay.close();
+    if (panel && row) row.after(panel);
+    else panel?.remove();
+  }
+  if (focusedInside) active.focus({preventScroll:true});
+}
+function placeOverview() {
+  const workspace = document.querySelector('.workspace');
+  const overview = document.querySelector('#upcoming');
+  if (mobileLayout.matches) workspace.append(overview);
+  else workspace.prepend(overview);
+}
+mobileLayout.addEventListener('change', () => { placeDay(); placeOverview(); });
+mobileDay.addEventListener('cancel', event => {
+  event.preventDefault();
+  mobileDay.querySelector('.day-close')?.click();
+});
 let shown = new Date();
 let tasks = [];
 let categoryList = [];
@@ -32,6 +70,11 @@ const element = (tag, text, className) => {
 function announce(text, error = false) {
   message.textContent = text;
   message.classList.toggle('error', error);
+  if (mobileDay.open) {
+    const status = document.querySelector('#mobile-day-message');
+    status.textContent = text;
+    status.classList.toggle('error',error);
+  }
 }
 function load() {
   try { tasks = readTasks(localStorage); categoryList = readCategories(localStorage); blocked = false; }
@@ -76,7 +119,11 @@ function render() {
   document.querySelector('#month').textContent = new Intl.DateTimeFormat('nb-NO', {month: 'long', year: 'numeric'}).format(shown);
   calendar.replaceChildren();
   const week = element('div', undefined, 'weekdays');
-  for (const day of ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag']) week.append(element('span', day));
+  for (const day of ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag']) {
+    const label = element('span');
+    label.append(element('span',day,'weekday-full'),element('span',day.slice(0,3),'weekday-short'));
+    label.setAttribute('aria-label',day); week.append(label);
+  }
   calendar.append(week);
   const grid=element('div',undefined,'month-grid');calendar.append(grid);
   const days = monthDays(year, month);
@@ -89,6 +136,9 @@ function render() {
       if (!date) { cell.setAttribute('aria-hidden', 'true'); row.append(cell); continue; }
       cell.setAttribute('aria-label', fullDate(date));
       cell.dataset.date = date;
+      cell.addEventListener('click', event => {
+        if(mobileLayout.matches && !event.target.closest('button,input')) label.click();
+      });
       if (date === today) { cell.classList.add('is-today'); cell.setAttribute('aria-current', 'date'); }
       const heading = element('div', undefined, 'day-heading');
       const label = element('button', String(Number(date.slice(-2))), 'day-number');
@@ -124,6 +174,7 @@ function render() {
       }
       if(dayTasks.length>2){
         const more=element('button',`Vis mer (${dayTasks.length-2})`,'month-more');
+        more.dataset.mobileLabel = `+${dayTasks.length-2} flere`;
         more.setAttribute('aria-label',`Vis alle ${dayTasks.length} oppgaver ${fullDate(date)}`);
         more.addEventListener('click',()=>{
           if(expandedDate!==date)label.click();
@@ -136,7 +187,9 @@ function render() {
     grid.append(row);
   }
   if (expandedDate) drawDay();
+  else { document.querySelector('#expanded-day')?.remove(); placeDay(); }
   drawUpcoming();
+  placeOverview();
   drawCompleted();
   drawUndated();
   refreshPastOverview();
@@ -153,6 +206,7 @@ function fitDesktopMonth(){
 }
 window.addEventListener('resize',()=>requestAnimationFrame(fitDesktopMonth));
 const pastDialog = document.querySelector('#past-dialog');
+pastDialog.addEventListener('close',placeDay);
 const pastEditorOpen = () => Boolean(document.querySelector('#past-editor #editor'));
 let pastSignature = '';
 let pastGlobalError = '';
@@ -412,12 +466,12 @@ function drawDay() {
   document.querySelector('#expanded-day')?.remove();
   for (const cell of calendar.querySelectorAll('[data-date]')) cell.querySelector('.day-number').setAttribute('aria-expanded', String(cell.dataset.date === expandedDate));
   const row = calendar.querySelector(`[data-date="${expandedDate}"]`)?.parentElement;
-  if (!row) return;
+  if (!row) { placeDay(); return; }
   const panel = element('section', undefined, 'expanded-day'); panel.id = 'expanded-day';
   panel.setAttribute('aria-labelledby', 'day-heading');
   const header = element('div', undefined, 'day-toolbar');
   const heading = element('h3', fullDate(expandedDate)); heading.id = 'day-heading'; heading.tabIndex = -1;
-  const close = element('button', 'Lukk dagen'); close.addEventListener('click', () => {
+  const close = element('button', 'Lukk dagen', 'day-close'); close.addEventListener('click', () => {
     if (!canLeave()) return;
     const date = expandedDate; dirty = false; expandedDate = null; load(); render();
     calendar.querySelector(`[data-date="${date}"] .day-number`)?.focus();
@@ -449,6 +503,7 @@ function drawDay() {
   const addUntimed = element('button', '+ Ny oppgave'); addUntimed.disabled = blocked;
   const date = expandedDate; addUntimed.addEventListener('click', () => openEditor(date)); untimed.append(addUntimed);
   layout.append(timetable, untimed); panel.append(layout); row.after(panel);
+  placeDay();
   const slot = timeline.querySelector('[data-hour="12"]');
   timeline.scrollTop = slot.offsetTop;
 }

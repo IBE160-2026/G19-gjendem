@@ -158,3 +158,7 @@ Offer the local mountain photo with separate surrounding/grid actions in the exi
 ## Desktop compact overview — 27 November 2026
 
 Story 3.5 now includes a closed month and main controls fitting the initial PC viewport at tested ordinary desktop sizes. The notice stays visible in a compact top position and opens the same review dialog. Two previews per day are shown on desktop; Vis mer opens all selected-day tasks using existing unsaved-change protection. Expanded day/forms may extend the page. Resizing only changes presentation and does not reload or discard drafts. This does not implement Epic 7 mobile behavior.
+
+## Epic 7 mobile interactions — 29 November 2026
+
+Mobile day/date/remaining-count entry opens a native dialog. All task actions reuse the existing editor and save rules. Close/Escape returns to the month only after the existing discard confirmation when needed. Successful save closes the day; failed save retains the form. Width changes move the existing day DOM between dialog and inline row, preserving unsaved fields. Mobile untimed tasks are above the full-day timetable; upcoming periods follow the calendar in visual and focus order. Android Chrome is primary; real on-screen keyboard/user checks remain separate from viewport emulation.
