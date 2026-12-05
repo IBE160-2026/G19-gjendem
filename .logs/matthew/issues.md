@@ -17,10 +17,12 @@
 - [x] 2026-11-27 [Utseende og Story 3.5](994-2026-11-23-21-05-46-utseende-sluttkontroll.md) — Implementere Story 3.5 med UX-samordning, optimalisert landskapsbilde og dokumentert funksjons-/lesbarhetskontroll (løst lokalt 2026-11-27).
 - [x] 2026-11-27 [Visuell godkjenning av Story 3.5](994-2026-11-23-21-05-46-utseende-sluttkontroll.md) — Brukeren prøver fjellbakgrunnen, det mykere utseendet og den kompakte PC-visningen med hele måneden og de rundere kortene (godkjent av brukeren 2026-11-29).
 
-- [ ] 2026-11-29 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Story 7.5: faktisk Android Chrome-test av berøring, skjermtastatur, klokkeslettvelger, gjentakelsesfelt og rotering etter publisering; noter telefon/nettleserversjon og visuell godkjenning. Automatisert mobilkontroll er utført med Chromium-emulering.
+- [ ] 2026-11-29 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Story 7.5: faktisk Android Chrome-test av berøring, skjermtastatur, søkevindu, klokkeslettvelger, gjentakelsesfelt og rotering etter publisering; noter telefon/nettleserversjon og visuell godkjenning. Automatisert mobilkontroll er utført med Chromium-emulering.
 
 - [x] 2026-11-29 [Gjentakende oppgaver](990-2026-11-29-20-43-00-gjentakende-oppgaver.md) — Månedsdato og stoppregelen avklart; Epic 8 implementert, gjennomgått og automatisk testet (løst lokalt 2026-11-29).
 
 - [ ] 2026-11-29 [Gjentakende oppgaver](990-2026-11-29-20-43-00-gjentakende-oppgaver.md) — Brukeren prøver gjentakelsene og godkjenner arbeidsflyten; automatiserte tester og uavhengig gjennomgang er ferdige.
 
-- [ ] 2026-12-05 [Oppgavesøk](989-2026-12-05-10-10-49-oppgavesok.md) — De tre hovedvalgene er avklart. Godkjenn samlet Epic 9-plan og implementer/test søket. Ingen appkode er endret ennå.
+- [x] 2026-12-05 [Oppgavesøk](989-2026-12-05-10-10-49-oppgavesok.md) — Epic 9-planen er godkjent; søket er implementert, uavhengig gjennomgått og automatisk testet (løst lokalt 2026-12-05).
+
+- [ ] 2026-12-05 [Oppgavesøk](989-2026-12-05-10-10-49-oppgavesok.md) — Brukeren prøver søket og godkjenner arbeidsflyten; implementasjon og automatiserte kontroller er ferdige.
