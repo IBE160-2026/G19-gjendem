@@ -22,3 +22,5 @@
 - [x] 2026-11-29 [Gjentakende oppgaver](990-2026-11-29-20-43-00-gjentakende-oppgaver.md) — Månedsdato og stoppregelen avklart; Epic 8 implementert, gjennomgått og automatisk testet (løst lokalt 2026-11-29).
 
 - [ ] 2026-11-29 [Gjentakende oppgaver](990-2026-11-29-20-43-00-gjentakende-oppgaver.md) — Brukeren prøver gjentakelsene og godkjenner arbeidsflyten; automatiserte tester og uavhengig gjennomgang er ferdige.
+
+- [ ] 2026-12-05 [Oppgavesøk](989-2026-12-05-10-10-49-oppgavesok.md) — Avklar søkevisning, fullførte og gjentakelser; ferdigstill Epic 9-planen og implementer/test søket. Ingen appkode er endret ennå.
