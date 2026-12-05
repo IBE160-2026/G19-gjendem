@@ -30,3 +30,5 @@
 - [x] 2026-12-05 [Sikkerhetskopi](988-2026-12-05-19-53-23-sikkerhetskopi.md) — Erstatning valgt; Epic 10 implementert, uavhengig gjennomgått og automatisk testet (løst lokalt 2026-12-05).
 
 - [ ] 2026-12-05 [Sikkerhetskopi](988-2026-12-05-19-53-23-sikkerhetskopi.md) — Nedlasting og forhåndsvisning er godkjent av brukeren. Egen utprøving av erstatning og faktisk Android Chrome-test av nedlasting, filvalg og gjenoppretting gjenstår. Automatisk PC-/mobilkontroll og publisert nedlasting er kontrollert.
+
+- [ ] 2026-12-05 [Ukeoversikt](987-2026-12-05-21-08-38-ukeoversikt.md) — Avklar PC-/mobilutforming og implementer/test Epic 11; planutkast er laget, ingen appkode endret.
