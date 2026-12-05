@@ -179,6 +179,26 @@ export function shiftDate(date, days) {
   const value=new Date((dayNumber(date)+days)*86400000);
   return value.toISOString().slice(0,10);
 }
+// Nulls preserve Monday–Sunday alignment at the supported storage boundaries.
+export function weekDates(anchor) {
+  if (!validDate(anchor)) throw new Error('Invalid week anchor');
+  const [year,month,day]=anchor.split('-').map(Number);
+  const offset=(new Date(year,month-1,day,12).getDay()+6)%7;
+  return Array.from({length:7},(_,index)=>{
+    const date=shiftDate(anchor,index-offset);
+    return validDate(date) ? date : null;
+  });
+}
+export function weekRange(anchor) {
+  const dates=weekDates(anchor).filter(Boolean);
+  return {from:dates[0],to:dates.at(-1)};
+}
+export function adjacentWeek(anchor,delta) {
+  const date=shiftDate(anchor,delta*7);
+  if(validDate(date))return date;
+  const edge=delta<0?'1000-01-01':'9999-12-31';
+  return weekDates(anchor).includes(edge)?null:edge;
+}
 function scheduledDate(series, index) {
   if (series.frequency !== 'monthly') return shiftDate(series.task.date,index*({daily:1,weekly:7,fortnightly:14}[series.frequency]));
   const [y,m,d]=series.task.date.split('-').map(Number), month=m-1+index;

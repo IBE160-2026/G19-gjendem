@@ -86,6 +86,7 @@ try {
    page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Lukk dagen',exact:true}).click();
    assert.equal(await page.locator('#mobile-day').evaluate(n=>n.open),false);await open();await query('Flyttet');if(await page.locator('.search-group').getAttribute('aria-expanded')==='false')await page.locator('.search-group').click();
    await page.locator('[data-search-id="occurrence:series:2090-01-01"]').click();
+   await page.waitForFunction(()=>document.querySelector('#mobile-day').open);
    assert.equal(await page.locator('#mobile-day').evaluate(n=>n.open),true);assert.equal(await page.locator('#mobile-day #editor input[name=date]').inputValue(),'2040-02-03');
    await page.locator('#editor input[name=title]').fill('Draft retained');
   }
@@ -93,7 +94,7 @@ try {
   await page.evaluate(()=>{Storage.prototype.setItem=window.oldSet;document.querySelector('#search-open').click();});
   await query('Løs');page.once('dialog',d=>d.dismiss());await page.locator('.search-task').click();assert.equal(await page.locator('#search-dialog').evaluate(e=>e.open),true);
   assert.equal(await page.locator('#editor input[name=title]').inputValue(),'Draft retained');
-  page.once('dialog',d=>d.accept());await page.locator('.search-task').click();assert.equal(await page.locator('#editor input[name=date]').inputValue(),'');
+  page.once('dialog',d=>d.accept());await page.locator('.search-task').click();await page.waitForFunction(()=>document.querySelector('#editor input[name=date]')?.value==='');assert.equal(await page.locator('#editor input[name=date]').inputValue(),'');
   await page.getByRole('button',{name:'Avbryt',exact:true}).click();await open();await query('Blåbær');
   // Change without a storage event to exercise the final fresh read at selection.
   await page.evaluate(async()=>{const m=await import('/model.js');m.changeTask(localStorage,'far',null);});

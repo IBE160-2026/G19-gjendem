@@ -264,3 +264,49 @@ body:has(#mobile-day[open]){overflow:hidden}
 #backup-dialog button { margin:.3rem .3rem .3rem 0; white-space:normal; }
 #backup-preview { border-top:1px solid #ccd2dc; margin-top:1rem; }
 #recovery-error { padding:1.5rem; background:#fff; }
+/* Week view uses shared grid rows: a crowded hour expands equally across all days. */
+.view-switch{display:flex;gap:6px;padding:0 18px 12px}
+.view-switch [aria-pressed=true]{background:#2d4f74;color:#fff;border-color:#2d4f74}
+#calendar.week-view{min-width:0}
+.week-timetable{position:relative;max-height:650px;overflow:auto;overflow-anchor:none;background:var(--days-bg,#fff);color:var(--days-text,#25313d)}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;background-image:var(--grid-image,none);background-size:cover;background-position:center;background-repeat:no-repeat}
+.week-day{display:contents}
+.week-day>*{grid-column:var(--day-column);min-width:0;padding:8px;border-right:1px solid #dce1e6;border-bottom:1px solid #dce1e6}
+.week-date{grid-row:1;position:sticky;top:0;z-index:1;background:#f4f7fa;color:#25313d;min-height:90px;overflow-wrap:anywhere}
+.week-date .day-number{color:#25313d;white-space:normal;font-size:13px;width:100%;min-height:40px;text-transform:capitalize}
+.week-date .add{background:white;min-height:28px}
+.week-date .holiday-name{white-space:normal;font-size:11px;margin:6px 0 20px}
+.week-day.is-today>.week-date{box-shadow:inset 0 0 0 2px #386db1}
+.week-untimed{grid-row:2;background:var(--days-bg,#f8fafc);color:var(--days-text,#25313d)}
+.week-untimed h4{font-size:12px;margin:4px 0}
+.week-hour{min-height:80px;background:var(--days-bg,#fff);color:var(--days-text,#25313d)}
+.week-untimed .day-help{color:inherit}
+.week-view .time-add{background:white;color:#395d83}
+.has-grid-image .week-hour,.has-grid-image .week-untimed{background:transparent}
+.has-grid-image .week-untimed h4,.has-grid-image .week-untimed .day-help{background:#fff;color:#25313d;border-radius:4px;padding:4px}
+.week-view .task{padding:5px;display:flex;gap:4px;min-width:0}
+.week-view .task-edit{min-width:0;white-space:normal}
+.week-view .task-title{white-space:normal;overflow:visible;line-height:1.4}
+.week-view .task small{display:block}
+.week-view .time-add{min-height:32px;font-size:12px}
+.week-view .task input{flex-shrink:0}
+@media(min-width:1100px){
+ .calendar-heading{grid-template-columns:minmax(170px,1fr) minmax(0,auto) auto auto}
+ .calendar-heading nav{grid-column:4}
+ .calendar-heading .view-switch{grid-column:3;grid-row:1;padding:0;gap:4px}
+ .calendar-heading .view-switch button{font-size:12px;padding:6px 8px}
+}
+@media(max-width:1000px){
+ .week-timetable{max-height:none;overflow:visible}
+ .week-grid{display:block}
+ .week-day{display:block;border-bottom:3px solid #c7cfd8}
+ .week-day>*{border-right:0;padding:12px}
+ .week-date{position:relative;min-height:0}
+ .week-date .day-number{width:auto;min-height:44px;font-size:16px}
+ .week-date .add{float:right;min-width:44px;min-height:44px}
+ .week-hour-empty{display:none}
+ .week-hour{min-height:0}
+ .week-view .task{padding:10px;font-size:14px}
+ .week-view .task small{font-size:12px}
+ .week-view .time-add{min-height:44px}
+}

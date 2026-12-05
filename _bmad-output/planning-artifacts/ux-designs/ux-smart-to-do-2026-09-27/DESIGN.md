@@ -171,3 +171,7 @@ Add a small Søk button among existing calendar actions. Its responsive native d
 ## Backup presentation — 5 December 2026
 
 Compact Sikkerhetskopi entry among the calendar actions. Use an opaque white native dialog, labelled heading/file input/confirmation, wrapping action buttons and a scrollable maximum-height surface at phone and PC widths. Show the preview explanation and counts as text; do not interpret imported labels as HTML. Keep background photos and ordinary calendar layout underneath. Error and status messages use explicit Norwegian text rather than colour alone.
+
+## Week overview presentation — approved 5 December 2026
+
+Måned/Uke are visible pressed-state buttons beside the period controls. Preserve the existing month surfaces. Above 1000px, show seven Monday–Sunday columns with sticky date headings, one untimed row and shared variable-height hourly rows covering 00–23. A single scroll area keeps days aligned and starts at noon on week entry. At 1000px and below, show seven stacked day agendas with untimed work before occupied hours; omit empty hour slots. Keep exact times on task cards, wrapping titles, checked/struck completion and textual conflict cues. Date headings, today outline, named holiday flags and plus controls remain readable. Saved day colours and one continuous grid image apply with opaque task/label surfaces. The established desktop day panel sits above the week grid; mobile uses the established day dialog.

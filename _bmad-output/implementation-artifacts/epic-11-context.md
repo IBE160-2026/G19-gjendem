@@ -1,5 +1,7 @@
 # Epic 11 Context: Week overview
 
+> Historical planning context. The approved spec-11-week-overview.md (5 December 2026) supersedes the open layout decisions below. Numbered 11.1–11.4 stories and selected layouts are now recorded in the epic overview, PRD and UX documents.
+
 <!-- Compiled from planning artifacts. Edit freely. Regenerate with compile-epic-context if planning docs change. -->
 
 ## Goal

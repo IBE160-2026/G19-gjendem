@@ -46,10 +46,11 @@ try {
  await page.setViewportSize({width:360,height:360});
  assert.equal(await page.getByLabel('Hva skal du gjøre?',{exact:true}).inputValue(),'Mobilutkast');
  await page.getByRole('button',{name:'Lagre oppgave',exact:true}).click();
+ await page.waitForSelector('#editor',{state:'detached'});
  assert.equal(await page.locator('#mobile-day').evaluate(n=>n.open),false);
  await page.locator(date+' .month-more').click();
  await page.locator('#mobile-day').getByRole('button',{name:'Rediger Mobilutkast',exact:true}).click();
- await page.getByLabel('Hva skal du gjøre?',{exact:true}).fill('Mobil lagret');await page.getByRole('button',{name:'Lagre oppgave',exact:true}).click();
+ await page.getByLabel('Hva skal du gjøre?',{exact:true}).fill('Mobil lagret');await page.getByRole('button',{name:'Lagre oppgave',exact:true}).click();await page.waitForSelector('#editor',{state:'detached'});
  await page.locator(date+' .month-more').click();
  await page.locator('#mobile-day').getByLabel('Ferdig: Mobil lagret',{exact:true}).click();
  await page.locator('#mobile-day .completed').waitFor();

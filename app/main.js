@@ -1,4 +1,4 @@
-import {categories, readCategories, addCategory, editCategory, dateKey, validDate, validTimes, conflictingIds, byTime, upcomingGroups, readTasks, addTask, changeTask, archiveCompleted, monthDays, storageKey} from './model.js';
+import {weekDates, weekRange, adjacentWeek, categories, readCategories, addCategory, editCategory, dateKey, validDate, validTimes, conflictingIds, byTime, upcomingGroups, readTasks, addTask, changeTask, archiveCompleted, monthDays, storageKey} from './model.js';
 import {norwegianHolidays, holidayMinYear, holidayMaxYear} from './model.js';
 import {pastUnfinishedTasks} from './model.js';
 import {searchTasks, searchSeriesMonth, normalizeSearch} from './model.js';
@@ -16,7 +16,7 @@ const mobileDay = document.querySelector('#mobile-day');
 // Move existing nodes across layouts: form values and their listeners survive rotation.
 function placeDay() {
   const panel = document.querySelector('#expanded-day');
-  const row = calendar.querySelector(`[data-date="${expandedDate}"]`)?.parentElement;
+  const row = dayAnchor();
   const active = document.activeElement;
   const focusedInside = panel?.contains(active);
   const layout = panel?.querySelector('.day-layout');
@@ -50,12 +50,18 @@ mobileDay.addEventListener('cancel', event => {
   mobileDay.querySelector('.day-close')?.click();
 });
 let shown = new Date();
+let calendarView = 'month';
+let initialWeekScroll = false;
+function dayAnchor() {
+  if(!expandedDate)return null;
+  return calendarView === 'week' ? calendar.querySelector('#week-day-host') : calendar.querySelector('[data-date="'+expandedDate+'"]')?.parentElement;
+}
 let tasks = [];
 let hasSeries = false;
 let pastRangeEnd = null;
 const upcomingEnd = () => shiftDate(dateKey(new Date()),89);
 function taskRanges() {
-  return [{from:dateKey(new Date(shown.getFullYear(),shown.getMonth(),1)),to:dateKey(new Date(shown.getFullYear(),shown.getMonth()+1,0))},
+  return [calendarView === 'week' ? weekRange(dateKey(shown)) : {from:dateKey(new Date(shown.getFullYear(),shown.getMonth(),1)),to:dateKey(new Date(shown.getFullYear(),shown.getMonth()+1,0))},
     {from:dateKey(new Date()),to:upcomingEnd()}];
 }
 let categoryList = [];
@@ -127,7 +133,9 @@ function writeError(error) {
     ? 'Oppgaven er endret eller slettet i en annen fane. Endringen din er ikke lagret. Avbryt og åpne oppgaven på nytt for å se siste versjon.'
     : 'Endringen ble ikke lagret. Teksten din er beholdt. Sjekk at nettleseren tillater lagring, og prøv igjen.';
 }
-function render() {
+function render({preserveWeekFocus=false}={}) {
+  const weekScroll = initialWeekScroll ? undefined : calendar.querySelector('.week-timetable')?.scrollTop;
+  const weekFocus = preserveWeekFocus ? document.activeElement?.dataset.weekFocus : null;
   load();
   editorSnapshot = null;
   document.querySelector('#loose-editor').replaceChildren();
@@ -140,6 +148,28 @@ function render() {
     : 'Norsk flagg markerer navngitte hellig- og høytidsdager.';
   document.querySelector('#month').textContent = new Intl.DateTimeFormat('nb-NO', {month: 'long', year: 'numeric'}).format(shown);
   calendar.replaceChildren();
+  calendar.classList.toggle('week-view',calendarView === 'week');
+  for(const view of ['month','week'])document.querySelector('#view-'+view).setAttribute('aria-pressed',String(calendarView===view));
+  const mode=calendarView==='week'?'uke':'måned';
+  document.querySelector('#previous').setAttribute('aria-label','Forrige '+mode);
+  document.querySelector('#next').setAttribute('aria-label','Neste '+mode);
+  document.querySelector('#today').setAttribute('aria-label',calendarView==='week'?'Vis denne uken':'Vis denne måneden');
+  document.querySelector('#previous').parentElement.setAttribute('aria-label','Velg '+mode);
+  for(const [id,delta] of [['previous',-1],['next',1]])document.getElementById(id).disabled=!navigationTarget(delta);
+  if(calendarView==='week')drawWeek();
+  else drawMonth(holidays);
+  if (expandedDate) drawDay();
+  else { document.querySelector('#expanded-day')?.remove(); placeDay(); }
+  drawUpcoming(); placeOverview(); drawCompleted(); drawUndated(); refreshPastOverview();
+  if(weekScroll!==undefined && calendarView==='week')calendar.querySelector('.week-timetable').scrollTop=weekScroll;
+  if(weekFocus){
+    const target=[...calendar.querySelectorAll('[data-week-focus]')].find(node=>node.dataset.weekFocus===weekFocus);
+    (target ?? calendar.querySelector('.week-timetable'))?.focus({preventScroll:true});
+  }
+  requestAnimationFrame(fitDesktopMonth);
+}
+function drawMonth(holidays) {
+  const year=shown.getFullYear(),month=shown.getMonth();
   const week = element('div', undefined, 'weekdays');
   for (const day of ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag']) {
     const label = element('span');
@@ -208,14 +238,54 @@ function render() {
     }
     grid.append(row);
   }
-  if (expandedDate) drawDay();
-  else { document.querySelector('#expanded-day')?.remove(); placeDay(); }
-  drawUpcoming();
-  placeOverview();
-  drawCompleted();
-  drawUndated();
-  refreshPastOverview();
-  requestAnimationFrame(fitDesktopMonth);
+}
+function drawWeek() {
+  const dates=weekDates(dateKey(shown)),range=weekRange(dateKey(shown));
+  document.querySelector('#month').textContent=`${fullDate(range.from)} – ${fullDate(range.to)}`;
+  const covered=dates.filter(Boolean).every(date=>Number(date.slice(0,4))>=holidayMinYear && Number(date.slice(0,4))<=holidayMaxYear);
+  document.querySelector('#holiday-note').classList.toggle('outside-coverage',!covered);
+  if(!covered)document.querySelector('#holiday-note').textContent=`Helligdager vises bare for ${holidayMinYear}–${holidayMaxYear}. Du kan fortsatt bruke kalenderen.`;
+  const host=element('div');host.id='week-day-host';calendar.append(host);
+  const viewport=element('div',undefined,'week-timetable');viewport.tabIndex=0;
+  viewport.dataset.weekFocus='timetable';
+  viewport.setAttribute('aria-label','Ukeoversikt med alle døgnets timer');
+  const grid=element('div',undefined,'week-grid');viewport.append(grid);calendar.append(viewport);
+  dates.forEach((date,index)=>{
+    const day=element('section',undefined,'week-day');day.style.setProperty('--day-column',String(index+1));grid.append(day);
+    if(!date){day.append(element('p','Dato utenfor støttet område','week-date'));return;}
+    day.dataset.date=date;day.setAttribute('aria-label',fullDate(date));
+    if(date===dateKey(new Date())){day.classList.add('is-today');day.setAttribute('aria-current','date');}
+    const heading=element('header',undefined,'week-date');
+    const name=new Intl.DateTimeFormat('nb-NO',{weekday:'long',day:'numeric',month:'short'}).format(new Date(`${date}T12:00:00`));
+    const label=element('button',name,'day-number');label.setAttribute('aria-label',`Vis dagen ${fullDate(date)}`);
+    label.dataset.weekFocus=`date:${date}`;
+    label.setAttribute('aria-expanded',String(date===expandedDate));
+    label.addEventListener('click',()=>{if(!canLeave())return;dirty=false;expandedDate=expandedDate===date?null:date;render();(expandedDate?document.querySelector('#day-heading'):calendar.querySelector(`[data-date="${date}"] .day-number`))?.focus();});
+    heading.append(label);
+    if(date===dateKey(new Date()))heading.append(element('span','I dag','today-label'));
+    const plus=element('button','+','add');plus.disabled=blocked;plus.setAttribute('aria-label',`Legg til oppgave ${fullDate(date)}`);plus.addEventListener('click',()=>openEditor(date));heading.append(plus);
+    plus.dataset.weekFocus=`add:${date}`;
+    const holidays=norwegianHolidays(Number(date.slice(0,4))).get(date);
+    if(holidays){heading.append(element('p',holidays.join(' · '),'holiday-name'));const flag=element('span',undefined,'holiday-flag');flag.setAttribute('aria-hidden','true');heading.append(flag);}
+    day.append(heading);
+    const items=visibleTasks().filter(t=>t.date===date&&!t.archived).sort(byTime);
+    const untimed=element('section',undefined,'week-untimed');untimed.append(element('h4','Uten klokkeslett'));
+    for(const task of items.filter(t=>!t.start))untimed.append(taskCard(task,'week'));
+    if(!items.some(t=>!t.start))untimed.append(element('p',blocked?'Oppgavene kunne ikke leses.':selectedCategory?'Ingen i valgt kategori.':'Ingen oppgaver.','day-help'));
+    day.append(untimed);
+    for(let hour=0;hour<24;hour++){
+      const time=`${String(hour).padStart(2,'0')}:00`,slot=element('div',undefined,'week-hour');slot.dataset.hour=String(hour);slot.style.gridRow=String(hour+3);
+      const add=element('button',`${time} +`,'time-add');add.disabled=blocked;add.setAttribute('aria-label',`Ny oppgave ${fullDate(date)} klokken ${time}`);add.addEventListener('click',()=>openEditor(date,null,null,time));slot.append(add);
+      add.dataset.weekFocus=`time:${date}:${time}`;
+      const timed=items.filter(t=>t.start&&Number(t.start.slice(0,2))===hour);slot.classList.toggle('week-hour-empty',!timed.length);
+      for(const task of timed)slot.append(taskCard(task,'week'));
+      day.append(slot);
+    }
+  });
+  if(initialWeekScroll){
+    initialWeekScroll=false;
+    if(!mobileLayout.matches){const noon=grid.querySelector('[data-hour="12"]');viewport.scrollTop=noon.offsetTop-grid.querySelector('.week-date').offsetHeight;}
+  }
 }
 function fitDesktopMonth(){
   if(!matchMedia('(min-width:1100px)').matches)return;
@@ -423,9 +493,11 @@ function redrawPreservingEditor() {
   const editor = document.querySelector('#editor'), snapshot = editorSnapshot;
   const focused=editor?.contains(document.activeElement) ? document.activeElement : null;
   const scrollTop = document.querySelector('.timeline')?.scrollTop;
+  const weekScroll = document.querySelector('.week-timetable')?.scrollTop;
   if (editor) editor.remove();
   render();
   if (editor) { document.getElementById(editor.dataset.host).append(editor); editorSnapshot = snapshot; }
+  if(weekScroll!==undefined && document.querySelector('.week-timetable'))document.querySelector('.week-timetable').scrollTop=weekScroll;
   focused?.focus({preventScroll:true});
   if (scrollTop !== undefined && document.querySelector('.timeline')) document.querySelector('.timeline').scrollTop = scrollTop;
 }
@@ -440,7 +512,7 @@ function drawUpcoming() {
   sidebar.replaceChildren(element('h2', 'Min oversikt'));
   if (blocked) { sidebar.append(element('p', 'Oppgavene kunne ikke leses. Se meldingen ved kalenderen.', 'error')); return; }
   const groups = upcomingGroups(visibleTasks().filter(t=>!t.recurrence || t.date<=upcomingEnd()));
-  if(hasSeries)sidebar.append(element('p',`Gjentakelser vises til ${fullDate(upcomingEnd())}. Bruk månedspilene i kalenderen for senere datoer.`, 'recurrence-info'));
+  if(hasSeries)sidebar.append(element('p',`Gjentakelser vises til ${fullDate(upcomingEnd())}. Bruk pilene i kalenderen for senere datoer.`, 'recurrence-info'));
   for (const [key, label, description] of [
     ['today', 'I dag', 'Det du har på planen i dag'],
     ['week', 'Denne uken', 'Resten av uken etter i dag'],
@@ -483,11 +555,12 @@ function taskCard(task, surface) {
   const edit = element('button', undefined, 'task-edit'); edit.type = 'button'; edit.disabled = blocked;
   edit.setAttribute('aria-label', `Rediger ${task.title}`);
   edit.append(element('span', task.title, 'task-title'), element('small', `${task.start ? `${task.start}–${task.end} · ` : ''}${categoryName(task.category)}`));
-  if(surface==='month'){
+  if(surface==='month'||surface==='week'){
     const detail=`${task.title}${task.start ? ` · ${task.start}–${task.end}` : ''} · ${categoryName(task.category)}${conflicts.has(task.id)?' · Overlapper':''}`;
     edit.title=detail;edit.setAttribute('aria-description',detail);
-    if(task.start)edit.append(element('span',task.start,'month-time'));
+    if(surface==='month' && task.start)edit.append(element('span',task.start,'month-time'));
   }
+  if(surface==='week'){edit.dataset.weekFocus=`edit:${task.id}`;check.dataset.weekFocus=`check:${task.id}`;}
   if (surface.startsWith('sidebar-')) {
     edit.title = task.title;
     if (surface !== 'sidebar-today') edit.append(element('small', fullDate(task.date), 'task-date'));
@@ -516,7 +589,7 @@ function taskCard(task, surface) {
 function drawDay() {
   document.querySelector('#expanded-day')?.remove();
   for (const cell of calendar.querySelectorAll('[data-date]')) cell.querySelector('.day-number').setAttribute('aria-expanded', String(cell.dataset.date === expandedDate));
-  const row = calendar.querySelector(`[data-date="${expandedDate}"]`)?.parentElement;
+  const row = dayAnchor();
   if (!row) { placeDay(); return; }
   const panel = element('section', undefined, 'expanded-day'); panel.id = 'expanded-day';
   panel.setAttribute('aria-labelledby', 'day-heading');
@@ -525,7 +598,7 @@ function drawDay() {
   const close = element('button', 'Lukk dagen', 'day-close'); close.addEventListener('click', () => {
     if (!canLeave()) return;
     const date = expandedDate; dirty = false; expandedDate = null; load(); render();
-    calendar.querySelector(`[data-date="${date}"] .day-number`)?.focus();
+    calendar.querySelector(`[data-date="${date}"] .day-number`)?.focus({preventScroll:calendarView==='week'});
   });
   header.append(heading, close); panel.append(header);
   const holidayNames=norwegianHolidays(Number(expandedDate.slice(0,4))).get(expandedDate);
@@ -610,7 +683,7 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
   if (!canLeave()) return;
   document.querySelector('#editor')?.remove();
   if (fromCompleted) { completedOpen = false; drawCompleted(); }
-  if (!fromPast && date && date.slice(0,7) !== dateKey(shown).slice(0,7)) {
+  if (!fromPast && date && (calendarView==='week' ? !weekDates(dateKey(shown)).includes(date) : date.slice(0,7) !== dateKey(shown).slice(0,7))) {
     shown = new Date(`${date}T12:00:00`); expandedDate = null; render();
   }
   if (!fromPast) {
@@ -667,7 +740,7 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
   const actions = element('div', undefined, 'actions');
   const save = element('button', 'Lagre oppgave', 'primary'); save.type = 'submit';
   const cancel = element('button', 'Avbryt'); cancel.type = 'button';
-  const focusOrigin = () => (calendar.querySelector(`[data-date="${date}"] .add`) ?? document.querySelector('#undated-toggle')).focus();
+  const focusOrigin = () => (calendar.querySelector(`[data-date="${date}"] .add`) ?? document.querySelector('#undated-toggle')).focus({preventScroll:calendarView==='week'});
   cancel.addEventListener('click', () => { if (canLeave()) { if(fromPast){finishPastEditor();return;} dirty = false; expandedDate = null; load(); render(); focusOrigin(); } });
   actions.append(save, cancel); form.append(titleLabel, descriptionLabel, fields, dateHelp, times, timeHelp, error, actions); panel.append(form);
   if(original?.recurrence && !original.recurrence.stoppedAfter) {
@@ -727,12 +800,30 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
     } catch (failure) { error.textContent = writeError(failure); }
   });
 }
-function navigate(delta) {
-  if (!canLeave()) return;
-  const target = delta === null ? new Date() : new Date(shown.getFullYear(), shown.getMonth() + delta, 1);
-  if (target.getFullYear() < 1000 || target.getFullYear() > 9999) return;
-  shown = target; dirty = false; expandedDate = null; load(); render();
+function navigationTarget(delta) {
+  if(delta===null)return new Date();
+  if(calendarView==='week'){
+    const date=adjacentWeek(dateKey(shown),delta);
+    return date?new Date(date+'T12:00:00'):null;
+  }
+  const target=new Date(shown.getFullYear(),shown.getMonth()+delta,1);
+  return target.getFullYear()<1000||target.getFullYear()>9999?null:target;
 }
+function navigate(delta) {
+  const target=navigationTarget(delta);
+  if(!target || !canLeave())return;
+  const focus=document.activeElement;
+  const scroll=document.querySelector('.week-timetable')?.scrollTop;
+  shown=target;dirty=false;expandedDate=null;render();
+  if(scroll!==undefined && document.querySelector('.week-timetable'))document.querySelector('.week-timetable').scrollTop=scroll;
+  (focus?.isConnected&&!focus.disabled?focus:document.querySelector('#today')).focus();
+}
+for(const view of ['month','week'])document.querySelector('#view-'+view).addEventListener('click',()=>{
+  if(calendarView===view || !canLeave())return;
+  if(expandedDate)shown=new Date(expandedDate+'T12:00:00');
+  calendarView=view;dirty=false;expandedDate=null;initialWeekScroll=view==='week';render();
+  document.querySelector('#view-'+view).focus();
+});
 function refreshEditorCategories() {
   const select=document.querySelector('#editor select[name="category"]');
   if (!select) return;
@@ -866,7 +957,7 @@ window.addEventListener('saved-state', event => {
     if (pastEditorOpen() && event.detail.source==='external') document.querySelector('#past-status').textContent=notice;
     redrawPreservingEditor(); return;
   }
-  load(); render();
+  load(); render({preserveWeekFocus:true});
 });
 load(); render();
 function refreshToday() {

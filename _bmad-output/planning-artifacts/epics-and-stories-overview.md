@@ -84,14 +84,14 @@ See [Epic 7 details and acceptance criteria](epic-7-responsive-calendar.md). Imp
 
 ## Planned extensions — approved for the backlog on 29 November 2026
 
-The user asked to save the following overview to GitHub. Epic 11 remains a backlog addition needing detailed behaviour and acceptance criteria; Epics 9–10 are detailed below. The user subsequently authorised Epic 8 first and confirmed monthly/stop semantics, superseding the earlier suggested Android-first/backup-first sequence without closing Epic 5/7 checks. Epic 8 is implemented locally after independent review; user acceptance remains; see its detailed delivery record. Epic 6 remains the existing AI epic and is not duplicated here.
+The user asked to save the following overview to GitHub. Epic 11 received approved desktop/mobile behaviour on 5 December; its numbered stories follow below. Epics 9–10 are also detailed below. The user subsequently authorised Epic 8 first and confirmed monthly/stop semantics, superseding the earlier suggested Android-first/backup-first sequence without closing Epic 5/7 checks. Epic 8 is implemented locally after independent review; user acceptance remains; see its detailed delivery record. Epic 6 remains the existing AI epic and is not duplicated here.
 
 | Epic | User benefit | Scope to refine before implementation |
 | --- | --- | --- |
 | **8 — Recurring tasks** | Enter regular work, family or study activities once. | Daily/weekly/fortnightly/monthly recurrence, individual occurrence changes and explicit stop; implemented locally, review complete, user acceptance pending. |
 | **9 — Task search** | Find a task without remembering its date. | Local title/description search, completed filter and grouped monthly recurrence results implemented; user acceptance pending. |
 | **10 — Backup and recovery** | Protect browser-local tasks and restore them from a downloaded file. | Whole-calendar JSON export/import including categories and appearance. Explicit replacement after validated preview; recoverable two-store save. No automatic cross-device synchronisation. |
-| **11 — Week overview** | See timed activities and busy days with more space. | Switch between month and week while using the same saved tasks; agree mobile and PC presentation. |
+| **11 — Week overview** | See timed activities and busy days with more space. | Same-task month/week switch; seven-column desktop timetable and stacked mobile agendas approved 5 December, implemented locally. |
 
 ## Relationship to existing plans (historical overview)
 
@@ -116,3 +116,12 @@ The approved backup spec supersedes the earlier open import policy: the user cho
 - **10.2 Preview and explicitly replace:** validate the entire file and JPEGs under a 12 MiB cap; explain task/activity/category counts and appearance, offer download of current state and require Erstatt kalenderen confirmation. No merging; preview/cancel do not write.
 - **10.3 Recover consistently:** task→appearance Web Locks, raw preview comparison, durable before-image journal, rollback on all write/commit failures and interrupted-startup recovery. Block normal writes if recovery cannot finish; never guess from a malformed journal. Resolve all drafts and pending image work first.
 - **10.4 Verify and accept:** round-trip/replacement, corruption/version/read/quota errors at every step, rollback retry, interrupted startup, stale tabs and responsive desktop/mobile download/import evidence use isolated fictional data. Physical Android, broader acceptance, push and deployment remain separate.
+
+## Epic 11 — Week overview (approved 5 December 2026)
+
+The approved [week spec](../implementation-artifacts/spec-11-week-overview.md) settles the former layout alternatives. Stories 11.1–11.3 and automated verification in 11.4 are implemented and independently reviewed; user acceptance remains open. Month remains the default, including the whole-month mobile layout. No task migration, duplication, drag-and-drop or deployment is included.
+
+- **11.1 Navigation:** Måned/Uke selects an in-memory view. Use the selected day, otherwise the shown date, as anchor. Arrows move one month or seven local days; I dag selects the actual current period. Returning to month uses the anchor's month. Labels describe the mode; supported date boundaries disable unavailable navigation.
+- **11.2 Desktop/mobile surfaces:** Desktop uses seven Monday–Sunday columns with aligned hourly rows, an untimed section, exact task times and one shared vertical scroll, initially at noon. Mobile stacks seven chronological day agendas, untimed before timed, with vertical page scrolling. Empty days, today, holiday names/flags and add actions remain visible. Saved colours and grid photos remain supported.
+- **11.3 Shared task actions:** Reuse cards, completion, category filters and the day editor. Preserve descriptions, recurrence identities/exceptions and conflicts with filtered-out tasks. Timed add prefills date/start only. Navigation asks before discarding changed drafts; failed/stale saves retain the editor; resize and cached cross-tab refresh preserve its nodes and focus.
+- **11.4 Verification:** 57 unit tests and isolated week, recurrence, search, appearance, timetable, backup-boundary, desktop-fit and responsive browser checks pass. Three review layers completed and retained findings were corrected. Detailed evidence is recorded in the spec and README. Physical Android and user acceptance remain open.
