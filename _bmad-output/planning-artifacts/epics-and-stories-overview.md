@@ -84,12 +84,12 @@ See [Epic 7 details and acceptance criteria](epic-7-responsive-calendar.md). Imp
 
 ## Planned extensions — approved for the backlog on 29 November 2026
 
-The user asked to save the following overview to GitHub. Epics 9–11 remain backlog additions needing detailed behaviour and acceptance criteria. The user subsequently authorised Epic 8 first and confirmed monthly/stop semantics, superseding the earlier suggested Android-first/backup-first sequence without closing Epic 5/7 checks. Epic 8 is implemented locally after independent review; user acceptance remains; see its detailed delivery record. Epic 6 remains the existing AI epic and is not duplicated here.
+The user asked to save the following overview to GitHub. Epics 10–11 remain backlog additions needing detailed behaviour and acceptance criteria; Epic 9 is detailed below. The user subsequently authorised Epic 8 first and confirmed monthly/stop semantics, superseding the earlier suggested Android-first/backup-first sequence without closing Epic 5/7 checks. Epic 8 is implemented locally after independent review; user acceptance remains; see its detailed delivery record. Epic 6 remains the existing AI epic and is not duplicated here.
 
 | Epic | User benefit | Scope to refine before implementation |
 | --- | --- | --- |
 | **8 — Recurring tasks** | Enter regular work, family or study activities once. | Daily/weekly/fortnightly/monthly recurrence, individual occurrence changes and explicit stop; implemented locally, review complete, user acceptance pending. |
-| **9 — Task search** | Find a task without remembering its date. | Search titles and descriptions, including completed tasks; agree result presentation and filters. |
+| **9 — Task search** | Find a task without remembering its date. | Local title/description search, completed filter and grouped monthly recurrence results implemented; user acceptance pending. |
 | **10 — Backup and recovery** | Protect browser-local tasks and restore them from a downloaded file. | Export/import, validation and a safe choice for handling existing data. Agree whether categories and appearance are included. This is not automatic cross-device synchronisation. |
 | **11 — Week overview** | See timed activities and busy days with more space. | Switch between month and week while using the same saved tasks; agree mobile and PC presentation. |
 
@@ -98,3 +98,12 @@ The user asked to save the following overview to GitHub. Epics 9–11 remain bac
 Epics 1–2 complete or extend PRD FR-7/FR-8; Epic 5 supports the existing acceptance targets; Epic 6 retains the deferred intent of FR-9/FR-10. The opening notice, renaming/recolouring categories, appearance customisation and holiday display are newly approved additions from the discussion after the PRD reconciliation. Update the affected PRD/UX requirements before implementing them; do not treat them as already covered by the earlier PRD.
 
 Next: write small, testable acceptance criteria for calendar stories and resolve the noted design decisions. Preserve this overview as the record of agreed scope; do not start AI implementation while the calendar is unfinished.
+
+## Epic 9 — Task search (approved and implemented locally, 5 December 2026)
+
+The approved [search spec](../implementation-artifacts/spec-9-task-search.md) supersedes the earlier open result/filter alternatives. The following breakdown records its delivered work, not additional scope. Independent review is complete; user acceptance remains pending.
+
+- **9.1 Find saved tasks:** Literal NFC/case-folded title/description matching across all dates/categories, including undated and archived completed records. Include completed by default; unfinished-only option. Distinct blank/no-match/read-failure states, current category names and stable identity. No storage writes.
+- **9.2 Inspect recurring activities:** One surviving activity group per series; frequency/stopped label, nearest matching effective date with future tie preference, monthly previous/next expansion and undated subsection. Respect edited/deleted/stopped exceptions without scanning virtual years.
+- **9.3 Search and navigate safely:** Søk opens a focused responsive results dialog. Norwegian-title ordering and 50-root paging; activity-labelled counts. Close/Escape returns focus; query/filter stay in memory. Reuse existing editor, discard protection, failed-save recovery and stale-write checks. Reread stale selections and refresh other-tab changes.
+- **9.4 Verify and accept:** 43 unit tests and isolated Edge search checks at 1440/390px passed, with recurrence regressions passing. User acceptance and physical Android touch/keyboard testing remain open; Epic 5 trials and deployment remain separate.

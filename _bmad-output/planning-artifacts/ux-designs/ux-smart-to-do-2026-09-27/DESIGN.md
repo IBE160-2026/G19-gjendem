@@ -163,3 +163,7 @@ At <=1000 CSS px use a compact seven-column month, short weekday labels, two tas
 ## Recurrence presentation — 29 November 2026
 
 Use the existing Norwegian form styling for the new-task repetition select and a compact wrapping explanation for occurrence frequency/stopped state. Keep Stopp gjentakelse visually separate as an explicit destructive-action button beside ordinary editor actions. Range notices and history paging controls wrap at narrow widths and retain 44px controls. Preserve the compact PC month and the existing mobile day dialog; no separate series-management screen is introduced.
+
+## Task search presentation — 5 December 2026
+
+Add a small Søk button among existing calendar actions. Its responsive native dialog uses an opaque white readable surface, named heading, visible close control, labelled text input and unfinished-only checkbox. Keep category and completion readable without colour. Results use wrapping text and 44px minimum controls. Monthly recurrence sections and root-page controls have distinct labels. Preserve the seven-column mobile month, desktop overview and saved colours/photos underneath. Search is a separate results surface; editing reuses the established desktop/day or undated editor. Automated desktop/mobile search checks are recorded; physical Android and user acceptance remain pending.

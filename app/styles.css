@@ -241,3 +241,17 @@ body:has(#mobile-day[open]){overflow:hidden}
  .recurrence-field select{display:block;width:100%;max-width:100%;min-height:44px}
  .recurrence-range{margin:12px 0;padding:10px;background:#f2f5f9;border-radius:8px}
  .recurrence-range button{min-height:44px;margin:4px;max-width:100%;white-space:normal}
+
+#search-dialog{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;border:1px solid #bcc8d5;border-radius:16px;padding:20px;background:#fff;color:#24364b;overflow:auto}
+#search-dialog::backdrop{background:#172a45aa}
+.search-header,.search-month-nav,#search-pages{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.search-header h2{margin:0 0 14px}.search-header button{flex-shrink:0}
+#search-query{width:100%;box-sizing:border-box;font-size:16px;margin:8px 0 14px;min-height:44px}
+.search-filter{display:flex;align-items:center;gap:10px}.search-filter input{width:22px;height:22px}
+#search-results{list-style:none;padding:0;margin:12px 0}
+#search-results>li{margin:10px 0;border:1px solid #d4dce5;border-radius:10px;overflow:hidden}
+#search-dialog button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.search-task,.search-group{width:100%;text-align:left;padding:12px;background:#f4f7fa;color:#24364b;border:0;border-radius:0}
+.search-task strong,.search-task span{display:block}.search-task span{font-size:13px;margin-top:6px}
+.search-dates{padding:12px}.search-dates h3{margin:4px 0 12px}.search-dates .search-task{margin-top:8px;border-radius:8px}
+@media(max-width:520px){#search-dialog{padding:12px}.search-header h2{font-size:20px}.search-month-nav{flex-wrap:wrap}}

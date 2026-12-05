@@ -46,3 +46,7 @@ No numbered Epic 9 stories have been defined in the approved planning artifacts.
 ## User decisions — 5 December 2026
 
 The user confirmed a small Søk button with a separate results window, both unfinished and completed tasks by default, and grouped recurring activities expanded to choose dates. These decisions supersede the corresponding open alternatives above. The detailed interaction proposal is recorded in spec-9-task-search.md and awaits final approval before implementation.
+
+## Approved implementation update — 5 December 2026
+
+The user approved building and testing the complete spec, superseding all unresolved interaction alternatives in the historical context above. Search is implemented locally with grouped recurrence, completed-by-default filtering, draft protection and 50-root pagination. See spec-9-task-search.md for the source of truth and verification. User acceptance, physical Android and Epic 5 remain open; no deployment or push is included.

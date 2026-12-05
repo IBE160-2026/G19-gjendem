@@ -57,3 +57,15 @@ Manual acceptance: add a task using a day's plus, confirm Ellers is the default,
 Recurring tasks: choose Gjentakelse on a new dated task. Daily, weekly, fortnightly and monthly series continue until Stopp gjentakelse; monthly dates clamp then return to their anchor. Edits, moves, completion and deletion affect one occurrence. Stopping after local today retains today, history, completed and individually edited future occurrences. Retained completions can still be reopened. Existing single tasks stay single; stopped series have no restart.
 
 Upcoming recurrence previews cover 90 days; navigate the calendar for later dates. Past review gives an exact total and oldest-first 90-day pages. Storage keeps finite series and exceptions, with read-only projection and atomic writes. Run `node --test app/recurrence.test.mjs` and `node app/recurrence-check.mjs` (same isolated Edge/Playwright setup). Physical Android acceptance and deployment remain separate.
+
+## Task search — Epic 9, 5 December 2026
+
+Søk opens a separate window from the calendar actions. Type a literal part of a title or description; matching ignores case and normalizes Unicode while retaining Norwegian letters. It searches all categories and dates, including Uten dato and completed/archived records. Bare uferdige excludes completed results. Rows show the current category name, effective date/time and status. Empty input and no matches have distinct messages; unreadable storage displays an error without changing data.
+
+Matching limitation: typographical ligatures such as ﬀ are not expanded to ordinary letters (ff). Use the spelling stored in the task for those uncommon characters. Norwegian upper/lowercase letters and composed/decomposed accents are supported.
+
+Recurring activities appear once with frequency and stopped state. Expand one to browse matching dates a month at a time, initially at the closest matching date to today (future wins ties). Moved exceptions use their effective dates; changed undated occurrences have a separate Uten dato subsection. Deleted and stopped-away occurrences are excluded. Root pages contain at most 50 tasks/activities, ordered by Norwegian title and stable identity. Counts label activities, not an infinite occurrence total.
+
+Selecting a task closes search and opens the existing editor at its date or undated area. Unsaved drafts require the existing discard confirmation; failures retain drafts. Closing or Escape returns focus to Søk. Query/filter remain only in memory. Another-tab updates refresh results; selection rereads the record and refuses stale results. Search never saves tasks or virtual occurrences.
+
+Verification: `node --test app/*.test.mjs` (43 passing, including six search tests); `node app/search-check.mjs` (isolated Edge at 1440/390px) and `node app/recurrence-check.mjs` passed on 5 December 2026. Search screenshots are in ignored app/test-results. Requires the same Playwright setup as other browser checks. User acceptance, real Android keyboard/touch testing, Epic 5 trials and deployment remain pending/separate.

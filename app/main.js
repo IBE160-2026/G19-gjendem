@@ -1,6 +1,7 @@
 import {categories, readCategories, addCategory, editCategory, dateKey, validDate, validTimes, conflictingIds, byTime, upcomingGroups, readTasks, addTask, changeTask, archiveCompleted, monthDays, storageKey} from './model.js';
 import {norwegianHolidays, holidayMinYear, holidayMaxYear} from './model.js';
 import {pastUnfinishedTasks} from './model.js';
+import {searchTasks, searchSeriesMonth, normalizeSearch} from './model.js';
 import {addSeries, stopSeries, recurrenceLabels, shiftDate, pastSummary, readState, resolveTasks} from './model.js';
 
 const calendar = document.querySelector('#calendar');
@@ -874,3 +875,95 @@ function refreshToday() {
 }
 setInterval(refreshToday, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
+
+const searchDialog=document.querySelector('#search-dialog');
+const searchQuery=document.querySelector('#search-query');
+const searchUnfinished=document.querySelector('#search-unfinished');
+let searchPage=0;
+const searchMonths=new Map();
+function closeSearch() { searchDialog.close();document.querySelector('#search-open').focus(); }
+function searchTaskButton(task) {
+  const button=element('button',undefined,'search-task');button.type='button';button.dataset.searchId=task.id;
+  button.dataset.searchFocus=JSON.stringify(['task',task.id]);
+  button.append(element('strong',task.title),element('span',`${categoryName(task.category)} · ${fullDate(task.date)}${task.start?` · ${task.start}–${task.end}`:''} · ${task.completed?'Fullført':'Uferdig'}`));
+  button.addEventListener('click',()=>{
+    try {
+      const state=readState(localStorage);
+      const current=resolveTasks(state,[],task.recurrence?[task.recurrence.originalDate]:[]).find(t=>t.id===task.id);
+      if(!current || JSON.stringify(current)!==JSON.stringify(task)) {
+        drawSearch();document.querySelector('#search-error').textContent='Oppgaven er endret eller slettet. Resultatene er oppdatert. Velg oppgaven på nytt.';return;
+      }
+      if(!canLeave())return;
+      dirty=false;
+      document.querySelector('#editor')?.remove();
+      searchDialog.close();
+      openEditor(current.date,null,current);
+    } catch { document.querySelector('#search-error').textContent='Vi kunne ikke lese de lagrede oppgavene. Ingen data er endret. Prøv igjen.'; }
+  });return button;
+}
+function drawSearch() {
+  const list=document.querySelector('#search-results'),pages=document.querySelector('#search-pages'),status=document.querySelector('#search-status');
+  const active=document.activeElement,focusKey=active?.dataset.searchFocus;
+  list.replaceChildren();pages.replaceChildren();status.textContent='';document.querySelector('#search-error').textContent='';
+  try {
+    const state=readState(localStorage);categoryList=readCategories(localStorage);
+    const options={unfinishedOnly:searchUnfinished.checked},roots=searchTasks(state,searchQuery.value,options);
+    if(!normalizeSearch(searchQuery.value)){status.textContent='Skriv for å søke i tittel og beskrivelse.';return;}
+    if(!roots.length){status.textContent='Ingen oppgaver eller aktiviteter passer til søket.';return;}
+    searchPage=Math.min(searchPage,Math.floor((roots.length-1)/50));
+    const ordinary=roots.filter(r=>r.kind==='task').length;
+    const activities=roots.length-ordinary;
+    status.textContent=`${ordinary} ${ordinary===1?'oppgave':'oppgaver'} og ${activities} ${activities===1?'aktivitet':'aktiviteter'}. Side ${searchPage+1} av ${Math.ceil(roots.length/50)}.`;
+    for(const root of roots.slice(searchPage*50,searchPage*50+50)) {
+      const row=element('li');list.append(row);
+      if(root.kind==='task'){row.append(searchTaskButton(root.task));continue;}
+      const toggle=element('button',`${root.title} · ${categoryName(root.series.task.category)} · ${recurrenceLabels[root.series.frequency]}${root.series.stoppedAfter?' · Stoppet':''}`,'search-group');
+      toggle.type='button';toggle.dataset.seriesId=root.id;toggle.setAttribute('aria-expanded',String(searchMonths.has(root.id)));
+      toggle.dataset.searchFocus=JSON.stringify(['series',root.id]);
+      toggle.addEventListener('click',()=>{
+        if(searchMonths.has(root.id))searchMonths.delete(root.id);
+        else searchMonths.set(root.id,(root.nearestDate??dateKey(new Date())).slice(0,7));
+        drawSearch();[...list.querySelectorAll('.search-group')].find(n=>n.dataset.seriesId===root.id)?.focus();
+      });row.append(toggle);
+      if(!searchMonths.has(root.id))continue;
+      const month=searchMonths.get(root.id),[year,m]=month.split('-').map(Number);
+      const panel=element('section',undefined,'search-dates');
+      const heading=element('h3',new Intl.DateTimeFormat('nb-NO',{month:'long',year:'numeric'}).format(new Date(year,m-1,1)));heading.tabIndex=-1;
+      heading.dataset.searchFocus=JSON.stringify(['month-heading',root.id]);
+      const navigation=element('div',undefined,'search-month-nav');
+      for(const [delta,label] of [[-1,'Forrige måned'],[1,'Neste måned']]) {
+        const button=element('button',label);button.type='button';
+        button.dataset.searchFocus=JSON.stringify(['month',root.id,delta]);
+        const target=new Date(year,m-1+delta,1);button.disabled=target.getFullYear()<1000 || target.getFullYear()>9999;
+        button.addEventListener('click',()=>{searchMonths.set(root.id,dateKey(target).slice(0,7));drawSearch();[...list.querySelectorAll('.search-dates')].find(n=>n.dataset.seriesId===root.id)?.querySelector('h3').focus();});navigation.append(button);
+      }
+      panel.dataset.seriesId=root.id;panel.append(heading,navigation);row.append(panel);
+      const matches=searchSeriesMonth(state,root.id,searchQuery.value,month,options);
+      if(!matches.dated.length)panel.append(element('p','Ingen treff i denne måneden. Velg en annen måned.'));
+      for(const task of matches.dated)panel.append(searchTaskButton(task));
+      if(matches.undated.length){panel.append(element('h4','Uten dato'));for(const task of matches.undated)panel.append(searchTaskButton(task));}
+    }
+    if(roots.length>50)for(const [delta,label] of [[-1,'Forrige resultatside'],[1,'Neste resultatside']]) {
+      const button=element('button',label);button.type='button';button.disabled=searchPage+delta<0 || (searchPage+delta)*50>=roots.length;
+      button.dataset.searchFocus=JSON.stringify(['page',delta]);
+      button.addEventListener('click',()=>{searchPage+=delta;drawSearch();document.querySelector('#search-heading').setAttribute('tabindex','-1');document.querySelector('#search-heading').focus();});pages.append(button);
+    }
+  } catch { document.querySelector('#search-error').textContent='Vi kunne ikke lese de lagrede oppgavene. Ingen data er endret. Prøv igjen.'; }
+  finally {
+    // Only replace focus lost with a rendered result; inputs retain their selection,
+    // and unrelated editor focus must never be moved by a background refresh.
+    if(searchDialog.open && focusKey && !active.isConnected) {
+      const replacement=[...searchDialog.querySelectorAll('[data-search-focus]')].find(node=>node.dataset.searchFocus===focusKey && !node.disabled);
+      (replacement??searchQuery).focus({preventScroll:true});
+    }
+  }
+}
+document.querySelector('#search-open').addEventListener('click',()=>{
+  if(saving)return;
+  drawSearch();searchDialog.showModal();searchQuery.focus();
+});
+document.querySelector('#search-close').addEventListener('click',closeSearch);
+searchDialog.addEventListener('cancel',event=>{event.preventDefault();closeSearch();});
+searchDialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSearch();}},true);
+for(const control of [searchQuery,searchUnfinished])control.addEventListener('input',()=>{searchPage=0;searchMonths.clear();drawSearch();});
+window.addEventListener('storage',event=>{if(searchDialog.open && (event.key===storageKey || event.key===null))drawSearch();});

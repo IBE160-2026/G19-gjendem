@@ -129,3 +129,5 @@ Epic 4 / FR-16 is locally accepted on 29 November 2026: [holiday verification](_
 
 
 Epic7 responsive layout: Stories7.1–7.4 implemented locally. Use `node app/responsive-check.mjs` with the same Playwright setup and local server as other browser checks. [Verification and device limitations](_bmad-output/implementation-artifacts/epic-7-verification.md). Physical Android Chrome keyboard/touch acceptance is still pending; mobile and PC store separate tasks per browser/site.
+
+Epic 9 task search is implemented locally: Søk searches titles/descriptions across all dates and categories, including completed records, with an unfinished-only option and grouped monthly recurrence browsing. [Usage and verification](app/README.md#task-search--epic-9-5-december-2026). Run `node --test app/*.test.mjs` and `node app/search-check.mjs` with the existing isolated Playwright setup. User acceptance and physical Android checks remain pending; no deployment is included.

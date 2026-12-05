@@ -284,3 +284,49 @@ export function pastSummary(storage,now=new Date()) {
   }
   return {count,earliest,hasSeries:Boolean(state.series?.length)};
 }
+
+// Search reads finite definitions; virtual history is never materialized or saved.
+export const normalizeSearch = value => value.normalize('NFC').toLocaleLowerCase('nb-NO').replaceAll('ß','ss').replaceAll('ς','σ').trim();
+function searchMatch(task, query, unfinishedOnly) {
+  return Boolean(task && (!unfinishedOnly || !task.completed) &&
+    (normalizeSearch(task.title).includes(query) || normalizeSearch(task.description ?? '').includes(query)));
+}
+export function searchTasks(state, text, {unfinishedOnly=false, today=dateKey(new Date())}={}) {
+  const query=normalizeSearch(text);
+  if(!query)return [];
+  const results=state.tasks.filter(t=>searchMatch(t,query,unfinishedOnly)).map(task=>({kind:'task',id:task.id,title:task.title,task}));
+  for(const series of state.series ?? []) {
+    const exceptions=exceptionLookup(series), candidates=[];
+    let undated=false;
+    for(const exception of series.exceptions) {
+      const task=occurrence(series,exception.originalDate,exceptions);
+      if(searchMatch(task,query,unfinishedOnly)) {
+        if(task.date)candidates.push(task.date);else undated=true;
+      }
+    }
+    if(searchMatch(series.task,query,unfinishedOnly)) {
+      const last=slotsThrough(series,series.stoppedAfter ?? '9999-12-31')-1;
+      const pivot=Math.min(last,Math.max(0,slotsThrough(series,today)-1));
+      // Only exception slots can interrupt a matching template, so each walk is finite.
+      for(const direction of [-1,1]) {
+        let index=pivot+(direction===1?1:0);
+        while(index>=0 && index<=last) {
+          const date=scheduledDate(series,index);
+          if(!exceptions.has(date)){candidates.push(date);break;}
+          index+=direction;
+        }
+      }
+    }
+    candidates.sort((a,b)=>Math.abs(dayNumber(a)-dayNumber(today))-Math.abs(dayNumber(b)-dayNumber(today)) || b.localeCompare(a));
+    if(candidates.length || undated)results.push({kind:'series',id:series.id,title:series.task.title,series,nearestDate:candidates[0]??null,undated});
+  }
+  return results.sort((a,b)=>a.title.localeCompare(b.title,'nb') || a.id.localeCompare(b.id) || a.kind.localeCompare(b.kind));
+}
+export function searchSeriesMonth(state, seriesId, text, month, {unfinishedOnly=false}={}) {
+  const query=normalizeSearch(text),series=(state.series??[]).find(s=>s.id===seriesId);
+  if(!series || !query || !validDate(`${month}-01`))return {dated:[],undated:[]};
+  const [year,m]=month.split('-').map(Number),from=`${month}-01`,to=`${month}-${new Date(year,m,0).getDate()}`;
+  const tasks=resolveTasks({tasks:[],series:[series]},[{from,to}]).filter(t=>searchMatch(t,query,unfinishedOnly));
+  return {dated:tasks.filter(t=>t.date>=from && t.date<=to).sort((a,b)=>a.date.localeCompare(b.date)||byTime(a,b)||a.id.localeCompare(b.id)),
+    undated:tasks.filter(t=>!t.date).sort((a,b)=>a.id.localeCompare(b.id))};
+}
