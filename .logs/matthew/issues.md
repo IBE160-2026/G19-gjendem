@@ -27,4 +27,6 @@
 
 - [ ] 2026-12-05 [Oppgavesøk](989-2026-12-05-10-10-49-oppgavesok.md) — Brukeren prøver søket og godkjenner arbeidsflyten; implementasjon og automatiserte kontroller er ferdige.
 
-- [ ] 2026-12-05 [Sikkerhetskopi](988-2026-12-05-19-53-23-sikkerhetskopi.md) — Avklar erstatning eller sammenslåing ved import, ferdigstill gjenopprettingsplanen og implementer/test Epic 10. Ingen appkode er endret ennå.
+- [x] 2026-12-05 [Sikkerhetskopi](988-2026-12-05-19-53-23-sikkerhetskopi.md) — Erstatning valgt; Epic 10 implementert, uavhengig gjennomgått og automatisk testet (løst lokalt 2026-12-05).
+
+- [ ] 2026-12-05 [Sikkerhetskopi](988-2026-12-05-19-53-23-sikkerhetskopi.md) — Brukeren prøver og godkjenner flyten; faktisk Android Chrome-test av nedlasting, filvalg og gjenoppretting gjenstår. Automatisk PC-/mobilkontroll er utført.
