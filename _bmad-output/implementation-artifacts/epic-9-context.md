@@ -1,0 +1,44 @@
+# Epic 9 Context: Task search
+
+<!-- Compiled from planning artifacts. Edit freely. Regenerate with compile-epic-context if planning docs change. -->
+
+## Goal
+
+Let the user find a saved task without remembering its date by searching titles and descriptions, including completed tasks. The user has authorised beginning Epic 9, but result presentation and filters remain undecided. Existing planning supplies the approved search scope and surrounding calendar constraints, not a finished search design or implementation-ready acceptance criteria.
+
+## Stories
+
+No numbered Epic 9 stories have been defined in the approved planning artifacts. Define the story breakdown after resolving the outstanding search interactions; do not treat proposed story numbers as approved requirements.
+
+## Requirements & Constraints
+
+- Search titles and optional descriptions. Completed tasks are part of the approved searchable scope; the default completion filter and any additional filters still need agreement.
+- The benefit is finding tasks independently of remembering or displaying their calendar date. Existing dated and undated tasks must remain accessible and retain their identity and details.
+- Cleanup hides completed tasks from normal views without deleting them. The completed inventory includes both cleaned-up and newly completed tasks. Decide explicitly how search presents these retained records; do not silently equate cleanup with deletion.
+- Search and result inspection must preserve saved task records. If results offer edits, completion, reopening or deletion, retain the established validation, explicit deletion confirmation, failure feedback and stale-edit protection. Failed writes preserve the draft and never claim success.
+- Background updates, navigation and changes in presentation must not silently discard unsaved task or category drafts. An unreadable store must produce an error rather than a misleading empty result set or replacement data.
+- Category names and completion state must be understandable without colour alone. Controls need descriptive labels and keyboard access. Preserve readability with personal calendar colours and photos.
+- Search does not authorise AI, backup, account synchronisation or week-view work. Broader calendar user trials and physical Android acceptance remain separate outstanding activities.
+
+## Technical Decisions
+
+- Search operates within the existing browser-local task application. Data remains scoped to the same browser profile and origin; published and local installations do not share storage. No external search service or AI connection has been selected.
+- Preserve the established coordination of writes and rejection of stale changes. Read-only navigation must not create saved records or modify task status.
+- Recurring activities continue until explicitly stopped. Their occurrence queries must be finite; search must not attempt to enumerate or persist an unlimited series. The result unit, date range, grouping and access to later occurrences require explicit search decisions.
+- Preserve recurrence identity and exceptions: editing, deleting, completing or reopening affects only the selected occurrence. Individually moved or edited occurrences remain distinct from the underlying schedule. Deleted occurrences must not reappear through search.
+- Stopping recurrence retains history, today, completed occurrences and individually edited future occurrences. Monthly dates clamp in short months and return to the original day later. Search must respect these established semantics rather than reconstructing a different schedule.
+- Historical technical proposals are not instructions to replace the current app. The unrelated website architecture document is not the architecture for Smart To-Do.
+
+## UX & Interaction Patterns
+
+- Keep the calendar as the main overview. Desktop retains its left sidebar and expanded day; mobile retains the seven-column month, day dialog and overview below the calendar.
+- Reuse the existing task-editing experience and its draft/error behaviour where search offers editing. Search-specific editor placement, return-to-results behaviour and dismissal have not been chosen.
+- Existing list dialogs demonstrate in-app result inspection, named categories, focus handling and editing within a list context; these are available patterns, not approval of a search dialog.
+- Resolve the search entry point and result surface, result ordering, completion/category filtering, empty-query behaviour and recurring-result representation before treating the interaction design as final. Do not imply that proposed alternatives have user approval.
+
+## Cross-Story Dependencies
+
+- Category identity and display follow Epic 2: renaming or recolouring does not change task associations. The relationship between the calendar category filter and search remains to be settled.
+- Epic 8 recurrence is implemented locally and independently reviewed, with user acceptance pending. Its unbounded schedules and finite exceptions constrain search design from the outset.
+- Epic 7 supplies responsive layouts and shared editing behaviour; physical Android keyboard/touch checks remain pending and must not be claimed complete by automated search checks.
+- Reconcile the resulting search decisions with the PRD and UX records before implementation. Epic 5 acceptance and deferred Epic 6 AI planning are not completed by this work.
