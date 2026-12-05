@@ -2,7 +2,7 @@
 
 Solo project in **IBE160 Programming with AI**, Molde University College, autumn 2026 (15 credits). Student: **Matthew Ryan Gjendem**. Group: **G19 — Ctrl+AI**.
 
-Smart To-Do brings personal tasks for work, school, family and other responsibilities into one calendar. It runs locally in a PC browser with Norwegian Bokmål controls. Development follows the BMAD method with AI assistance.
+Smart To-Do brings personal tasks for work, school, family and other responsibilities into one calendar. It runs in PC and mobile browsers with Norwegian Bokmål controls, locally or at the published address below. Development follows the BMAD method with AI assistance.
 
 ## Open the published calendar
 
@@ -12,9 +12,22 @@ The calendar is published on Vercel and can be opened without installing Node.js
 
 Deployment settings: Root Directory `app`, Application Preset `Other`, empty Build and Install commands, Output Directory `.`.
 
+## Latest version — 5 December 2026
+
+**Epic 11: week overview** is implemented in commit `6d82e74`. Choose **Måned / Uke** above the calendar. Month remains the default; both views use the same saved tasks.
+
+- PC: Monday–Sunday columns with aligned hourly rows and shared scrolling, initially at noon. Scroll upwards for morning and untimed tasks.
+- Mobile: seven day agendas stacked vertically, with untimed tasks before timed tasks.
+- Arrows move through weeks; **I dag** returns to this week. Categories, backgrounds, holidays, recurring tasks, conflict warnings and editing work in both views.
+- Unsaved drafts remain protected, and week scroll position is retained after save/cancel and background updates.
+
+Verification: **57 unit tests passed**, plus isolated week, recurrence, search, appearance, timetable, backup-boundary, desktop-fit and responsive browser checks. Independent review is complete and retained findings are fixed. User acceptance and testing on a physical Android phone remain open.
+
+See the [week guide](app/README.md#week-overview--5-december-2026) and [Epic 11 implementation record](_bmad-output/implementation-artifacts/spec-11-week-overview.md). GitHub commits record the exact source version; Vercel publishes updates from `main` after its deployment finishes.
+
 ## Start the app locally
 
-1. Install Node.js if it is not available. The app has been verified with Node.js 24.19.0. Check with `node --version`.
+1. Install Node.js if it is not available. The app has been verified with Node.js 24.22.3. Check with `node --version`.
 2. Download or clone this repository, then open its root folder in VS Code.
 3. In the terminal, run:
 
@@ -28,11 +41,11 @@ No package installation, account or API key is needed to run the current app. If
 
 ## Available now
 
-- Month calendar with today marked, an expanded daily timetable and a separate list for that day's tasks without times.
+- Month/week calendar switch with today marked, an expanded daily timetable and a separate list for that day's tasks without times.
 - Create, edit, complete, reopen and delete tasks, with optional descriptions and dates.
 - New dated tasks can repeat daily, weekly, fortnightly or monthly. Each occurrence can be edited, moved, completed or deleted independently. Monthly dates clamp in short months and return to the original day later. **Stopp gjentakelse** stops untouched occurrences after local today, retaining today, history, completed occurrences and individually edited future occurrences. There is no restart action.
 - Jobb (blue), Skole (yellow), Familie (green) and Ellers (light brown), with Ellers as the default.
-- **Vis kategori** filters month/day, upcoming, undated and completed views; **Vis alle** restores the overview. The past-unfinished review always spans all categories. **+ Ny kategori** saves a custom name and colour. Conflicts and cleanup still consider hidden categories.
+- **Vis kategori** filters month/week/day, upcoming, undated and completed views; **Vis alle** restores the overview. The past-unfinished review always spans all categories. **+ Ny kategori** saves a custom name and colour. Conflicts and cleanup still consider hidden categories.
 - **Administrer kategorier** edits names and colours with presets, custom colour and a preview. Save applies to all linked tasks, including completed tasks; Cancel discards the row's draft. Renamed Ellers remains the default.
 - **Tilpass utseende** previews background, calendar and day colours or a local background photo. Save retains choices, Cancel restores saved appearance, and Reset previews the defaults without changing tasks/categories.
 - **Bilde bak hele rutenettet** adds one continuous photo behind all day cells, independently of the surrounding photo. Date labels and task cards stay readable. Remove the calendar photo to reveal the chosen day colour.
@@ -61,10 +74,7 @@ A clearly labelled test mode with fixed suggestions is planned so an assessor ca
 From the repository root, run the model tests; these need only Node.js:
 
 ```powershell
-node --test app/model.test.mjs
-node --test app/appearance.test.mjs
-node --test app/holidays.test.mjs
-node --test app/past-unfinished.test.mjs
+node --test app/*.test.mjs
 ```
 
 They cover date and time validation, overlap rules, weekly grouping, persistence, stale changes, descriptions, undated tasks and recoverable cleanup.
@@ -76,6 +86,7 @@ Keep the app server running in one terminal. In a second PowerShell terminal at 
 ```powershell
 # Replace the example with your actual Playwright installation path.
 $env:PLAYWRIGHT_MODULE = 'C:/path/to/test-tools/node_modules/playwright'
+node app/week-check.mjs
 node app/browser-check.mjs
 node app/past-unfinished-check.mjs
 node app/past-actions-check.mjs
@@ -105,7 +116,7 @@ Source code and documentation are versioned on GitHub. **The tasks you enter are
 
 The current app has no login, sharing, external calendar integration or automatic reminders. Time intervals require a date and must start and end on that same day; overnight tasks are not supported. Narrow screens use a seven-column mobile month without horizontal scrolling, with vertical scrolling allowed. A selected day opens a large dialog; upcoming tasks appear below the calendar. PC keeps its left overview and inline day. AI credentials must never be added to public code or browser JavaScript when Stage 2 is built.
 
-Recurrence uses finite series definitions and saved exceptions, without writing records during browsing. The upcoming recurrence preview covers today and the next 89 days; calendar month navigation shows later occurrences without ending the series. The past review displays an exact pending total and dated 90-day pages, beginning with the oldest pending task. Earlier/later controls and **Gå til eldste** retain access to history. Existing single tasks remain single; recurrence is selected only at creation.
+Recurrence uses finite series definitions and saved exceptions, without writing records during browsing. The upcoming recurrence preview covers today and the next 89 days; calendar month/week navigation shows later occurrences without ending the series. The past review displays an exact pending total and dated 90-day pages, beginning with the oldest pending task. Earlier/later controls and **Gå til eldste** retain access to history. Existing single tasks remain single; recurrence is selected only at creation.
 
 Run recurrence checks with `node --test app/recurrence.test.mjs` and, using the existing Playwright/local-server setup, `node app/recurrence-check.mjs`. Local implementation and emulated browser checks do not establish physical Android acceptance, Epic 5/7 completion or deployment.
 
@@ -130,6 +141,6 @@ Epic 4 / FR-16 is locally accepted on 29 November 2026: [holiday verification](_
 
 Epic7 responsive layout: Stories7.1–7.4 implemented locally. Use `node app/responsive-check.mjs` with the same Playwright setup and local server as other browser checks. [Verification and device limitations](_bmad-output/implementation-artifacts/epic-7-verification.md). Physical Android Chrome keyboard/touch acceptance is still pending; mobile and PC store separate tasks per browser/site.
 
-Epic 9 task search is implemented locally: Søk searches titles/descriptions across all dates and categories, including completed records, with an unfinished-only option and grouped monthly recurrence browsing. [Usage and verification](app/README.md#task-search--epic-9-5-december-2026). Run `node --test app/*.test.mjs` and `node app/search-check.mjs` with the existing isolated Playwright setup. User acceptance and physical Android checks remain pending; no deployment is included.
+Epic 9 task search is available: Søk searches titles/descriptions across all dates and categories, including completed records, with an unfinished-only option and grouped monthly recurrence browsing. [Usage and verification](app/README.md#task-search--epic-9-5-december-2026). Run `node --test app/*.test.mjs` and `node app/search-check.mjs` with the existing isolated Playwright setup. User acceptance and physical Android checks remain pending.
 
 Epic 10 manual backup is available under **Sikkerhetskopi**. Download the saved calendar, then choose a backup file to preview and explicitly replace the whole calendar. Tasks, recurrence exceptions, categories and both saved backgrounds are included. [Backup and recovery guide](app/README.md#manual-backup-and-recovery--epic-10). Run all unit checks with `node --test app/*.test.mjs` and isolated desktop/mobile backup checks with `node app/backup-check.mjs` using the existing Playwright setup. Downloads must be located and kept by the user; this is not cloud synchronisation. Physical Android and user acceptance remain separate.
