@@ -2,6 +2,7 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 
 const files = new Map([
+  ...['startup.js','restore-storage.js','backup.js','appearance-state.js'].map(name=>['/'+name,[name,'text/javascript']]),
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
   ['/main.js', ['main.js', 'text/javascript']], ['/model.js', ['model.js', 'text/javascript']],
   ['/styles.css', ['styles.css', 'text/css']],

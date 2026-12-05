@@ -3,6 +3,11 @@ import {norwegianHolidays, holidayMinYear, holidayMaxYear} from './model.js';
 import {pastUnfinishedTasks} from './model.js';
 import {searchTasks, searchSeriesMonth, normalizeSearch} from './model.js';
 import {addSeries, stopSeries, recurrenceLabels, shiftDate, pastSummary, readState, resolveTasks} from './model.js';
+import {appearanceHasDraft} from './appearance.js';
+import {exportBackup,readBackupFile,capture,backupSummary,replacement} from './backup.js';
+import {calendarStorage,calendarWrite,refreshStorage,replaceSaved,journalKey} from './restore-storage.js';
+
+export function initializeCalendar() {
 
 const calendar = document.querySelector('#calendar');
 const message = document.querySelector('#message');
@@ -86,11 +91,11 @@ function announce(text, error = false) {
   }
 }
 function load() {
-  try { loadProjection(); categoryList = readCategories(localStorage); blocked = false; }
+  try { loadProjection(); categoryList = readCategories(calendarStorage); blocked = false; }
   catch { blocked = true; announce('Vi kunne ikke lese de lagrede oppgavene. Ingen data er overskrevet. Prøv å laste siden på nytt eller sjekk nettleserens lagringsinnstillinger.', true); }
 }
 function loadProjection() {
-  const state=readState(localStorage);
+  const state=readState(calendarStorage);
   hasSeries=Boolean(state.series?.length);
   tasks=resolveTasks(state,taskRanges());
   // Concrete tasks can be visible beyond the preview. Resolve their dates for conflicts only.
@@ -109,8 +114,8 @@ async function persist(operation) {
     .map(node => [node, node.disabled]);
   controls.forEach(([node]) => { node.disabled = true; });
   try {
-    const write = () => { operation(); loadProjection(); categoryList = readCategories(localStorage); };
-    if (navigator.locks) await navigator.locks.request('smart-todo-save', write); else write();
+    const write = () => { operation(); loadProjection(); categoryList = readCategories(calendarStorage); };
+    await calendarWrite(write);
     return true;
   } finally {
     controls.forEach(([node, disabled]) => { node.disabled = disabled; });
@@ -232,14 +237,14 @@ function refreshPastOverview() {
   const list = document.querySelector('#past-list');
   const error = document.querySelector('#past-error');
   try {
-    const summary = pastSummary(localStorage);
+    const summary = pastSummary(calendarStorage);
     const yesterday=shiftDate(dateKey(new Date()),-1);
     const preferredEnd=pastRangeEnd ?? shiftDate(summary.earliest,89);
     const rangeEnd=preferredEnd<yesterday ? preferredEnd : yesterday;
     const rangeStart=shiftDate(rangeEnd,-89);
-    const pending = pastUnfinishedTasks(readTasks(localStorage,[{from:rangeStart,to:rangeEnd}]))
+    const pending = pastUnfinishedTasks(readTasks(calendarStorage,[{from:rangeStart,to:rangeEnd}]))
       .filter(t=>!summary.hasSeries || (t.date>=rangeStart && t.date<=rangeEnd));
-    const names = readCategories(localStorage);
+    const names = readCategories(calendarStorage);
     error.textContent = '';
     if (pastGlobalError && message.textContent === pastGlobalError) announce('');
     pastGlobalError = '';
@@ -347,7 +352,7 @@ function finishPastEditor(status='') {
 async function completePastTask(task,button) {
   const error=document.querySelector('#past-action-error');error.textContent='';
   try {
-    if (!await persist(()=>changeTask(localStorage,task.id,{completed:true},task))) return;
+    if (!await persist(()=>changeTask(calendarStorage,task.id,{completed:true},task))) return;
     if (editorSnapshot?.id===task.id) editorSnapshot.completed=true;
     redrawPreservingEditor();
     const text=`«${task.title}» er lagret som utført.`;
@@ -494,7 +499,7 @@ function taskCard(task, surface) {
   check.addEventListener('change', async () => {
     const completed = check.checked; check.checked = Boolean(task.completed);
     try {
-      if (!await persist(() => changeTask(localStorage, task.id, {completed}, task))) return;
+      if (!await persist(() => changeTask(calendarStorage, task.id, {completed}, task))) return;
       if (editorSnapshot?.id === task.id) {
         editorSnapshot.completed = completed;
         if (!completed && editorSnapshot.archived) editorSnapshot.archived = false;
@@ -670,7 +675,7 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
     stop.addEventListener('click',async()=>{
       if(saving || !confirm(`Stoppe gjentakelsen etter i dag (${fullDate(dateKey(new Date()))})? Dagens og tidligere forekomster, fullførte forekomster og individuelt redigerte fremtidige forekomster beholdes. Ulagrede endringer i skjemaet forkastes. Serien kan ikke startes igjen.`))return;
       try {
-        if(!await persist(()=>stopSeries(localStorage,original.recurrence.seriesId,original)))return;
+        if(!await persist(()=>stopSeries(calendarStorage,original.recurrence.seriesId,original)))return;
         if(fromPast){finishPastEditor('Gjentakelsen er stoppet.');return;}
         dirty=false;expandedDate=null;render();announce('Gjentakelsen er stoppet.');focusOrigin();
       }catch(failure){error.textContent=writeError(failure);}
@@ -681,7 +686,7 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
     remove.addEventListener('click', async () => {
       if (saving || !confirm(`Vil du slette «${original.title}»? Oppgaven fjernes permanent.`)) return;
       try {
-        if (!await persist(() => changeTask(localStorage, original.id, null, original))) return;
+        if (!await persist(() => changeTask(calendarStorage, original.id, null, original))) return;
         dirty = false; expandedDate = null; render(); announce(`«${original.title}» er slettet.`);
         focusOrigin();
       } catch (failure) { error.textContent = writeError(failure); }
@@ -711,8 +716,8 @@ function openEditor(date, row = null, existing = null, startPrefill = '', fromCo
     try {
       const task = {id: original?.id ?? crypto.randomUUID(), title: name, description: description.value, date: dateInput.value, category: category.value, start: start.value, end: end.value};
       if (!await persist(() => original
-        ? changeTask(localStorage, task.id, task, original)
-        : repetition.value ? addSeries(localStorage,task,repetition.value) : addTask(localStorage, task))) return;
+        ? changeTask(calendarStorage, task.id, task, original)
+        : repetition.value ? addSeries(calendarStorage,task,repetition.value) : addTask(calendarStorage, task))) return;
       if(fromPast){finishPastEditor(`«${name}» er lagret.`);return;}
       if (task.date) shown = new Date(`${task.date}T12:00:00`); else undatedOpen = true;
       dirty = false; expandedDate = null;
@@ -768,20 +773,23 @@ function drawManager() {
     const save=element('button','Lagre kategori');save.type='submit';
     const cancel=element('button','Avbryt');cancel.type='button';
     cancel.addEventListener('click',()=>{
-      const latest=categoryList.find(c=>c.id===item.id);snapshot=structuredClone(latest);
+      const latest=categoryList.find(c=>c.id===item.id);
+      if(!latest){categoryEdits.delete(item.id);form.remove();return;}
+      snapshot=structuredClone(latest);
       name.value=latest.name;color.value=latest.color;heading.textContent=latest.name;error.textContent='';categoryEdits.delete(item.id);refresh();
     });
     form.append(nameLabel,colorLabel,swatches,preview,error,save,cancel);refresh();
     form.addEventListener('submit',async event=>{
       event.preventDefault();error.textContent='';
       try {
-        if(!await persist(()=>editCategory(localStorage,item.id,name.value,color.value,snapshot)))return;
+        if(!await persist(()=>editCategory(calendarStorage,item.id,name.value,color.value,snapshot)))return;
         snapshot=structuredClone(categoryList.find(c=>c.id===item.id));name.value=snapshot.name;heading.textContent=snapshot.name;categoryEdits.delete(item.id);
         refreshEditorCategories();redrawPreservingEditor();refresh();announce(`Kategorien «${snapshot.name}» er oppdatert.`);save.focus();
       } catch(failure) {error.textContent=/^(Kategorien er endret|Skriv |En kategori|Velg )/.test(failure.message)?failure.message:'Kategorien ble ikke lagret. Endringene dine er beholdt. Prøv igjen.';}
     });
     manager.append(form);
   }
+  for(const [id,row] of drafts)if(!categoryList.some(c=>c.id===id))manager.append(row);
 }
 document.querySelector('#manage-categories').addEventListener('click',()=>{
   if(saving)return;
@@ -816,8 +824,8 @@ document.querySelector('#category-form').addEventListener('submit',async event =
   const error = document.querySelector('#category-error'); error.textContent = '';
   const name = document.querySelector('#category-name').value.trim();
   try {
-    if (!await persist(()=>addCategory(localStorage,name,document.querySelector('#category-color').value))) return;
-    categoryList = readCategories(localStorage);
+    if (!await persist(()=>addCategory(calendarStorage,name,document.querySelector('#category-color').value))) return;
+    categoryList = readCategories(calendarStorage);
     const select = document.querySelector('#editor select[name="category"]');
     if (select) {
       const current = select.value; select.replaceChildren(...categoryList.map(c=>new Option(c.name,c.id))); select.value = current;
@@ -842,7 +850,7 @@ document.querySelector('#completed-toggle').addEventListener('click', () => {
 });
 document.querySelector('#tidy').addEventListener('click', async () => {
   try {
-    if (!await persist(() => archiveCompleted(localStorage))) return;
+    if (!await persist(() => archiveCompleted(calendarStorage))) return;
     if (editorSnapshot?.completed && tasks.find(t => t.id === editorSnapshot.id)?.archived) editorSnapshot.archived = true;
     redrawPreservingEditor();
     announce('Fullførte oppgaver er ryddet bort. De er fortsatt lagret under Fullført.');
@@ -850,13 +858,13 @@ document.querySelector('#tidy').addEventListener('click', async () => {
   } catch (error) { announce(writeError(error),true); document.querySelector('#tidy').focus(); }
 });
 window.addEventListener('beforeunload', event => { if (dirty || categoryDirty || categoryEdits.size) { event.preventDefault(); event.returnValue = ''; } });
-window.addEventListener('storage', event => {
-  if (event.key !== storageKey && event.key !== null) return;
+window.addEventListener('saved-state', event => {
+  if(![null,storageKey,journalKey].includes(event.detail.key))return;
   if (saving || document.querySelector('#editor')) {
     const notice='Oppgavene er endret i en annen fane. Utkastet ditt er beholdt. Nyere endringer blir ikke overskrevet når du lagrer.';
-    announce(notice);
-    if (pastEditorOpen()) document.querySelector('#past-status').textContent=notice;
-    refreshPastOverview(); return;
+    if(event.detail.source==='external')announce(notice);
+    if (pastEditorOpen() && event.detail.source==='external') document.querySelector('#past-status').textContent=notice;
+    redrawPreservingEditor(); return;
   }
   load(); render();
 });
@@ -879,16 +887,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 const searchDialog=document.querySelector('#search-dialog');
 const searchQuery=document.querySelector('#search-query');
 const searchUnfinished=document.querySelector('#search-unfinished');
-let searchPage=0;
+let searchPage=0,searchSelection=0;
 const searchMonths=new Map();
-function closeSearch() { searchDialog.close();document.querySelector('#search-open').focus(); }
+function closeSearch() { searchSelection++;searchDialog.close();document.querySelector('#search-open').focus(); }
 function searchTaskButton(task) {
   const button=element('button',undefined,'search-task');button.type='button';button.dataset.searchId=task.id;
   button.dataset.searchFocus=JSON.stringify(['task',task.id]);
   button.append(element('strong',task.title),element('span',`${categoryName(task.category)} · ${fullDate(task.date)}${task.start?` · ${task.start}–${task.end}`:''} · ${task.completed?'Fullført':'Uferdig'}`));
-  button.addEventListener('click',()=>{
+  button.addEventListener('click',async()=>{
+    const selection=++searchSelection;
     try {
-      const state=readState(localStorage);
+      await refreshStorage();
+      if(selection!==searchSelection || !searchDialog.open)return;
+      const state=readState(calendarStorage);
       const current=resolveTasks(state,[],task.recurrence?[task.recurrence.originalDate]:[]).find(t=>t.id===task.id);
       if(!current || JSON.stringify(current)!==JSON.stringify(task)) {
         drawSearch();document.querySelector('#search-error').textContent='Oppgaven er endret eller slettet. Resultatene er oppdatert. Velg oppgaven på nytt.';return;
@@ -898,7 +909,7 @@ function searchTaskButton(task) {
       document.querySelector('#editor')?.remove();
       searchDialog.close();
       openEditor(current.date,null,current);
-    } catch { document.querySelector('#search-error').textContent='Vi kunne ikke lese de lagrede oppgavene. Ingen data er endret. Prøv igjen.'; }
+    } catch { if(selection===searchSelection && searchDialog.open)document.querySelector('#search-error').textContent='Vi kunne ikke lese de lagrede oppgavene. Ingen data er endret. Prøv igjen.'; }
   });return button;
 }
 function drawSearch() {
@@ -906,7 +917,7 @@ function drawSearch() {
   const active=document.activeElement,focusKey=active?.dataset.searchFocus;
   list.replaceChildren();pages.replaceChildren();status.textContent='';document.querySelector('#search-error').textContent='';
   try {
-    const state=readState(localStorage);categoryList=readCategories(localStorage);
+    const state=readState(calendarStorage);categoryList=readCategories(calendarStorage);
     const options={unfinishedOnly:searchUnfinished.checked},roots=searchTasks(state,searchQuery.value,options);
     if(!normalizeSearch(searchQuery.value)){status.textContent='Skriv for å søke i tittel og beskrivelse.';return;}
     if(!roots.length){status.textContent='Ingen oppgaver eller aktiviteter passer til søket.';return;}
@@ -963,7 +974,62 @@ document.querySelector('#search-open').addEventListener('click',()=>{
   drawSearch();searchDialog.showModal();searchQuery.focus();
 });
 document.querySelector('#search-close').addEventListener('click',closeSearch);
+searchDialog.addEventListener('close',()=>searchSelection++);
+searchDialog.addEventListener('input',()=>searchSelection++);
+searchDialog.addEventListener('click',event=>{if(!event.target.closest('.search-task'))searchSelection++;});
 searchDialog.addEventListener('cancel',event=>{event.preventDefault();closeSearch();});
 searchDialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSearch();}},true);
 for(const control of [searchQuery,searchUnfinished])control.addEventListener('input',()=>{searchPage=0;searchMonths.clear();drawSearch();});
-window.addEventListener('storage',event=>{if(searchDialog.open && (event.key===storageKey || event.key===null))drawSearch();});
+window.addEventListener('saved-state',event=>{if(searchDialog.open && [null,storageKey,journalKey].includes(event.detail.key))drawSearch();});
+
+
+// Restore is a separate confirmed action; drafts are never discarded by it.
+const backupDialog=document.querySelector('#backup-dialog');
+const backupError=document.querySelector('#backup-error'),backupStatus=document.querySelector('#backup-status');
+const backupFile=document.querySelector('#backup-file'),backupApply=document.querySelector('#backup-apply'),backupConfirm=document.querySelector('#backup-confirm');
+let preview=null,previewTicket=0,backupBusy=false;
+const draftsResolved=()=>!dirty&&!categoryDirty&&!categoryEdits.size&&!saving&&!appearanceHasDraft();
+function clearPreview(){preview=null;previewTicket++;backupConfirm.checked=false;backupApply.disabled=true;document.querySelector('#backup-preview').hidden=true;}
+function closeBackup(){if(backupBusy)return;clearPreview();backupFile.value='';backupDialog.close();document.querySelector('#backup-open').focus();}
+document.querySelector('#backup-open').addEventListener('click',()=>{if(saving)return;backupError.textContent='';backupStatus.textContent='';backupDialog.showModal();});
+document.querySelector('#backup-close').addEventListener('click',closeBackup);
+backupDialog.addEventListener('cancel',event=>{event.preventDefault();closeBackup();});
+backupConfirm.addEventListener('change',()=>{backupApply.disabled=!backupConfirm.checked||!preview||!navigator.locks;});
+document.querySelector('#backup-export').addEventListener('click',async()=>{
+  if(backupBusy)return;backupBusy=true;backupError.textContent='';backupStatus.textContent='Klargjør sikkerhetskopien … Venter på ledig lagring og kontrollerer lagrede data.';
+  const controls=[...backupDialog.querySelectorAll('button,input')].map(node=>[node,node.disabled]);controls.forEach(([node])=>node.disabled=true);
+  try {
+    const text=await exportBackup(localStorage,navigator.locks);
+    const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='smart-todo-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    backupStatus.textContent='Nedlasting er startet. Kontroller at filen er lagret i Nedlastinger før du fortsetter.';
+  } catch(error){backupStatus.textContent='';backupError.textContent=error.message;} finally {backupBusy=false;controls.forEach(([node,disabled])=>node.disabled=disabled);backupApply.disabled=!preview||!backupConfirm.checked||!navigator.locks;}
+});
+backupFile.addEventListener('change',async()=>{
+  clearPreview();backupError.textContent='';backupStatus.textContent='';const file=backupFile.files[0];backupFile.value='';if(!file)return;
+  const ticket=previewTicket;backupStatus.textContent='Kontrollerer sikkerhetskopien …';
+  try {
+    const data=await readBackupFile(file),expected=await capture(localStorage,navigator.locks);
+    if(ticket!==previewTicket)return;
+    backupStatus.textContent='Sikkerhetskopien er kontrollert og klar til forhåndsvisning.';preview={data,expected,filename:file.name};document.querySelector('#backup-summary').textContent=`Fil: ${preview.filename}. Eksportert: ${data.exportedAt}. ${backupSummary(data)}`;document.querySelector('#backup-preview').hidden=false;
+    if(!navigator.locks)backupError.textContent='Trygg gjenoppretting krever en nettleser med Web Locks, for eksempel nyere Edge eller Chrome. Nedlasting og forhåndsvisning er fortsatt tilgjengelig.';
+  } catch(error){if(ticket===previewTicket){backupStatus.textContent='';backupError.textContent=error.message;}}
+});
+backupApply.addEventListener('click',async()=>{
+  if(backupBusy||!preview||!backupConfirm.checked)return;
+  backupError.textContent='';backupStatus.textContent='';
+  if(!draftsResolved()){backupError.textContent='Lagre eller avbryt åpne oppgave-, kategori- og utseendeutkast og vent til bildene er ferdige før du erstatter kalenderen.';return;}
+  backupBusy=true;backupApply.disabled=true;
+  const controls=[...document.querySelectorAll('button,input,select,textarea')].map(node=>[node,node.disabled]);controls.forEach(([node])=>node.disabled=true);
+  try {
+    await replaceSaved(localStorage,navigator.locks,preview.expected,replacement(preview.data),draftsResolved);
+    // Success feedback is linked to this committed operation, never to a URL fragment.
+    let reloadWithNotice=false;
+    try {history.replaceState({...history.state,smartTodoRestore:crypto.randomUUID()},'');reloadWithNotice=true;} catch {}
+    if(reloadWithNotice)location.reload();
+    else {clearPreview();backupStatus.textContent='Sikkerhetskopien er gjenopprettet. Kalenderen er klar til bruk.';}
+  } catch(error){backupError.textContent=error.name==='QuotaExceededError'?'Ikke nok lagringsplass til sikker gjenoppretting. Kalenderen er ikke endret. Frigjør plass og prøv igjen.':error.message;if(error.code==='recovery')window.dispatchEvent(new CustomEvent('recovery-failed',{detail:error}));}
+  finally {backupBusy=false;controls.forEach(([node,disabled])=>node.disabled=disabled);backupApply.disabled=!preview||!backupConfirm.checked||!navigator.locks;}
+});
+
+}

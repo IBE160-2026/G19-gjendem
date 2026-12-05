@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {addTask,addSeries,readState,readTasks,resolveTasks,shiftDate,changeTask,stopSeries,archiveCompleted,pastSummary,storageKey,conflictingIds} from './model.js';
-const memory=()=>{let value=null;return {getItem:()=>value,setItem:(_,next)=>{value=next;}};};
+const memory=()=>{let value=null;return {getItem:key=>key===storageKey?value:null,setItem:(_,next)=>{value=next;}};};
 const template={id:'series',title:'Trening',description:'Husk vann',date:'2026-01-31',category:'Ellers',start:'09:00',end:'10:00'};
 const range=(from,to=from)=>[{from,to}];
 const at=(store,date)=>readTasks(store,range(date)).find(t=>t.recurrence?.originalDate===date);
@@ -22,10 +22,10 @@ test('four intervals use calendar dates across DST, years and leap boundaries',(
   }
 });
 test('far-future queries jump directly, are read-only, stable and deduplicated',()=>{
-  const storage=memory();addSeries(storage,template,'daily');const before=storage.getItem();
+  const storage=memory();addSeries(storage,template,'daily');const before=storage.getItem(storageKey);
   const first=readTasks(storage,range('2080-06-01','2080-06-30'));
   assert.equal(first.length,30);assert.deepEqual(first,readTasks(storage,[...range('2080-06-01','2080-06-30'),...range('2080-06-01')]));
-  assert.equal(storage.getItem(),before);assert.equal(readState(storage).series.length,1);assert.equal(readState(storage).tasks.length,0);
+  assert.equal(storage.getItem(storageKey),before);assert.equal(readState(storage).series.length,1);assert.equal(readState(storage).tasks.length,0);
   assert.throws(()=>readTasks(storage,range('2026-01-01','2080-01-01')));
 });
 test('substantial exception history uses lookup rather than repeated linear searches',()=>{
@@ -35,7 +35,7 @@ test('substantial exception history uses lookup rather than repeated linear sear
     const date=shiftDate(series.task.date,i);
     return {originalDate:date,edited:false,task:{...series.task,id:`occurrence:series:${date}`,date,completed:i<size-1}};
   });
-  storage.setItem(storageKey,JSON.stringify(state));const saved=storage.getItem();
+  storage.setItem(storageKey,JSON.stringify(state));const saved=storage.getItem(storageKey);
   const find=Array.prototype.find;
   let historySearchSteps=0;
   Array.prototype.find=function(predicate,thisArg) {
@@ -47,7 +47,7 @@ test('substantial exception history uses lookup rather than repeated linear sear
     assert.equal(resolved.filter(t=>t.completed).length,size-1);
     const total=(Date.UTC(2026,10,29)-Date.UTC(2000,0,1))/86400000;
     assert.deepEqual(pastSummary(storage,new Date(2026,10,29)),{count:total-size+1,earliest:shiftDate('2000-01-01',size-1),hasSeries:true});
-    assert.equal(storage.getItem(),saved);
+    assert.equal(storage.getItem(storageKey),saved);
   } finally {Array.prototype.find=find;}
 });
 test('explicit conflict dates project recurrence without widening the visible preview',()=>{
@@ -106,19 +106,19 @@ test('oldest pending date skips resolved initial slots without losing exact tota
 });
 test('stale occurrence edit, deletion and stop fail without overwriting latest data',()=>{
   const storage=memory();addSeries(storage,template,'weekly');const old=at(storage,template.date);
-  changeTask(storage,old.id,{title:'Ny'});const before=storage.getItem();
+  changeTask(storage,old.id,{title:'Ny'});const before=storage.getItem(storageKey);
   for(const patch of [{completed:true},null,{title:'Gammel'}])assert.throws(()=>changeTask(storage,old.id,patch,old),{code:'conflict'});
-  assert.throws(()=>stopSeries(storage,'series',old),{code:'conflict'});assert.equal(storage.getItem(),before);
+  assert.throws(()=>stopSeries(storage,'series',old),{code:'conflict'});assert.equal(storage.getItem(storageKey),before);
   const next=at(storage,'2026-02-07');stopSeries(storage,'series',at(storage,template.date),new Date(2026,0,31));
   assert.throws(()=>changeTask(storage,next.id,{completed:true},next),{code:'conflict'});
 });
 test('all recurring writes are atomic on quota failure and preserve unrelated fields',()=>{
   const storage=memory();storage.setItem(storageKey,JSON.stringify({version:1,tasks:[],customCategories:[{name:'Sport',color:'#123456'}],futureField:{keep:true}}));
   const fail={getItem:storage.getItem,setItem:()=>{throw Error('quota');}};
-  const initial=storage.getItem();assert.throws(()=>addSeries(fail,template,'daily'),/quota/);assert.equal(storage.getItem(),initial);
-  addSeries(storage,template,'daily');const current=at(storage,template.date);const before=storage.getItem();
+  const initial=storage.getItem(storageKey);assert.throws(()=>addSeries(fail,template,'daily'),/quota/);assert.equal(storage.getItem(storageKey),initial);
+  addSeries(storage,template,'daily');const current=at(storage,template.date);const before=storage.getItem(storageKey);
   for(const action of [()=>changeTask(fail,current.id,{completed:true},current),()=>changeTask(fail,current.id,null,current),()=>stopSeries(fail,'series',current),()=>archiveCompleted(fail)])assert.throws(action,/quota/);
-  assert.equal(storage.getItem(),before);assert.deepEqual(readState(storage).futureField,{keep:true});
+  assert.equal(storage.getItem(storageKey),before);assert.deepEqual(readState(storage).futureField,{keep:true});
   addTask(storage,{...template,id:'single'});assert.equal(conflictingIds(readTasks(storage,range(template.date))).size,2);
 });
 test('invalid or corrupt recurring data is rejected without replacing saved data',()=>{
@@ -127,7 +127,7 @@ test('invalid or corrupt recurring data is rejected without replacing saved data
   assert.throws(()=>addSeries(storage,template,'yearly'));addSeries(storage,template,'daily');
   const valid=readState(storage);
   for(const alter of [s=>s.frequency='yearly',s=>s.exceptions.push({originalDate:'bad',task:null,edited:false}),s=>s.stoppedAfter='2026-02-30',s=>s.exceptions=null]) {
-    const data=structuredClone(valid);alter(data.series[0]);storage.setItem(storageKey,JSON.stringify(data));const before=storage.getItem();
-    assert.throws(()=>readTasks(storage));assert.throws(()=>addTask(storage,{...template,id:'single'}));assert.equal(storage.getItem(),before);
+    const data=structuredClone(valid);alter(data.series[0]);storage.setItem(storageKey,JSON.stringify(data));const before=storage.getItem(storageKey);
+    assert.throws(()=>readTasks(storage));assert.throws(()=>addTask(storage,{...template,id:'single'}));assert.equal(storage.getItem(storageKey),before);
   }
 });

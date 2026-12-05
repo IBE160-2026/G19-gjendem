@@ -5,12 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Smart To-Do – min kalender</title>
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="main.js"></script>
-  <script type="module" src="appearance.js"></script>
+  <script type="module" src="startup.js"></script>
 </head>
 <body>
+  <p id="recovery-error" class="error" role="alert" hidden></p>
   <dialog id="mobile-day" aria-labelledby="day-heading"><p id="mobile-day-message" role="status" aria-live="polite"></p></dialog>
-  <main class="shell">
+  <main class="shell" inert>
+    <dialog id="backup-dialog" aria-labelledby="backup-heading">
+      <h2 id="backup-heading">Sikkerhetskopi</h2>
+      <p>Ta vare på hele den lagrede kalenderen, inkludert fullførte oppgaver, gjentakelser, kategorier og utseende. Ulagrede utkast følger ikke med.</p>
+      <button id="backup-export" type="button">Last ned gjeldende kalender</button>
+      <p class="day-help">Kontroller at filen finnes i Nedlastinger. Dette er en manuell kopi, ikke synkronisering eller skylagring.</p>
+      <label>Åpne sikkerhetskopi (JSON, maks 12 MB)<input id="backup-file" type="file" accept=".json,application/json"></label>
+      <section id="backup-preview" hidden>
+        <h3>Forhåndsvisning</h3><p id="backup-summary"></p>
+        <p>Hele kalenderen i denne nettleseren erstattes med innholdet i filen. Eksisterende oppgaver, kategorier og utseende som ikke er i filen, fjernes. Last gjerne ned gjeldende kalender først. Ingen data er endret ennå.</p>
+        <label><input id="backup-confirm" type="checkbox"> Jeg vil erstatte hele kalenderen</label>
+        <button id="backup-apply" type="button" disabled>Erstatt kalenderen</button>
+      </section>
+      <p id="backup-status" role="status" aria-live="polite"></p>
+      <p id="backup-error" class="error" role="alert"></p>
+      <button id="backup-close" type="button">Avbryt og lukk</button>
+    </dialog>
     <dialog id="search-dialog" aria-labelledby="search-heading">
       <header class="search-header"><h2 id="search-heading">Søk i oppgaver</h2><button id="search-close" type="button">Lukk søk</button></header>
       <label for="search-query">Tittel eller beskrivelse</label>
@@ -52,6 +68,7 @@
       <p id="holiday-note" class="hint"></p>
       <div class="calendar-actions">
       <div class="category-tools">
+        <button id="backup-open" type="button" aria-haspopup="dialog">Sikkerhetskopi</button>
         <button id="search-open" type="button" aria-haspopup="dialog">Søk</button>
         <label>Vis kategori <select id="category-filter"><option value="">Vis alle</option></select></label>
         <button id="clear-filter" type="button">Vis alle</button>

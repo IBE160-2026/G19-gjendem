@@ -84,13 +84,13 @@ See [Epic 7 details and acceptance criteria](epic-7-responsive-calendar.md). Imp
 
 ## Planned extensions — approved for the backlog on 29 November 2026
 
-The user asked to save the following overview to GitHub. Epics 10–11 remain backlog additions needing detailed behaviour and acceptance criteria; Epic 9 is detailed below. The user subsequently authorised Epic 8 first and confirmed monthly/stop semantics, superseding the earlier suggested Android-first/backup-first sequence without closing Epic 5/7 checks. Epic 8 is implemented locally after independent review; user acceptance remains; see its detailed delivery record. Epic 6 remains the existing AI epic and is not duplicated here.
+The user asked to save the following overview to GitHub. Epic 11 remains a backlog addition needing detailed behaviour and acceptance criteria; Epics 9–10 are detailed below. The user subsequently authorised Epic 8 first and confirmed monthly/stop semantics, superseding the earlier suggested Android-first/backup-first sequence without closing Epic 5/7 checks. Epic 8 is implemented locally after independent review; user acceptance remains; see its detailed delivery record. Epic 6 remains the existing AI epic and is not duplicated here.
 
 | Epic | User benefit | Scope to refine before implementation |
 | --- | --- | --- |
 | **8 — Recurring tasks** | Enter regular work, family or study activities once. | Daily/weekly/fortnightly/monthly recurrence, individual occurrence changes and explicit stop; implemented locally, review complete, user acceptance pending. |
 | **9 — Task search** | Find a task without remembering its date. | Local title/description search, completed filter and grouped monthly recurrence results implemented; user acceptance pending. |
-| **10 — Backup and recovery** | Protect browser-local tasks and restore them from a downloaded file. | Export/import, validation and a safe choice for handling existing data. Agree whether categories and appearance are included. This is not automatic cross-device synchronisation. |
+| **10 — Backup and recovery** | Protect browser-local tasks and restore them from a downloaded file. | Whole-calendar JSON export/import including categories and appearance. Explicit replacement after validated preview; recoverable two-store save. No automatic cross-device synchronisation. |
 | **11 — Week overview** | See timed activities and busy days with more space. | Switch between month and week while using the same saved tasks; agree mobile and PC presentation. |
 
 ## Relationship to existing plans (historical overview)
@@ -107,3 +107,12 @@ The approved [search spec](../implementation-artifacts/spec-9-task-search.md) su
 - **9.2 Inspect recurring activities:** One surviving activity group per series; frequency/stopped label, nearest matching effective date with future tie preference, monthly previous/next expansion and undated subsection. Respect edited/deleted/stopped exceptions without scanning virtual years.
 - **9.3 Search and navigate safely:** Søk opens a focused responsive results dialog. Norwegian-title ordering and 50-root paging; activity-labelled counts. Close/Escape returns focus; query/filter stay in memory. Reuse existing editor, discard protection, failed-save recovery and stale-write checks. Reread stale selections and refresh other-tab changes.
 - **9.4 Verify and accept:** 43 unit tests and isolated Edge search checks at 1440/390px passed, with recurrence regressions passing. User acceptance and physical Android touch/keyboard testing remain open; Epic 5 trials and deployment remain separate.
+
+## Epic 10 — Backup and recovery (approved scope, 5 December 2026)
+
+The approved backup spec supersedes the earlier open import policy: the user chose replacement including categories and appearance. Implementation, independent review and automated verification are complete locally. User acceptance and physical Android checks remain separate.
+
+- **10.1 Download the saved calendar:** versioned UTF-8 JSON with finite tasks/series/exceptions, category identities/overrides and saved colours/photos, including completed/tidied records. Preserve safe compatible task fields; never export a silent empty substitute for corrupt storage.
+- **10.2 Preview and explicitly replace:** validate the entire file and JPEGs under a 12 MiB cap; explain task/activity/category counts and appearance, offer download of current state and require Erstatt kalenderen confirmation. No merging; preview/cancel do not write.
+- **10.3 Recover consistently:** task→appearance Web Locks, raw preview comparison, durable before-image journal, rollback on all write/commit failures and interrupted-startup recovery. Block normal writes if recovery cannot finish; never guess from a malformed journal. Resolve all drafts and pending image work first.
+- **10.4 Verify and accept:** round-trip/replacement, corruption/version/read/quota errors at every step, rollback retry, interrupted startup, stale tabs and responsive desktop/mobile download/import evidence use isolated fictional data. Physical Android, broader acceptance, push and deployment remain separate.

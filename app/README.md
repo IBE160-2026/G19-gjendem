@@ -69,3 +69,23 @@ Recurring activities appear once with frequency and stopped state. Expand one to
 Selecting a task closes search and opens the existing editor at its date or undated area. Unsaved drafts require the existing discard confirmation; failures retain drafts. Closing or Escape returns focus to Søk. Query/filter remain only in memory. Another-tab updates refresh results; selection rereads the record and refuses stale results. Search never saves tasks or virtual occurrences.
 
 Verification: `node --test app/*.test.mjs` (43 passing, including six search tests); `node app/search-check.mjs` (isolated Edge at 1440/390px) and `node app/recurrence-check.mjs` passed on 5 December 2026. Search screenshots are in ignored app/test-results. Requires the same Playwright setup as other browser checks. User acceptance, real Android keyboard/touch testing, Epic 5 trials and deployment remain pending/separate.
+
+## Manual backup and recovery — Epic 10
+
+Open **Sikkerhetskopi**, then **Last ned gjeldende kalender**. The UTF-8 JSON file includes saved tasks (also undated/completed/tidied), finite recurrence definitions and all exceptions, category identities/overrides and both saved JPEG backgrounds. Unsaved drafts and unrelated browser keys are excluded. Check that the downloaded file actually exists; a browser download request is not proof of disk persistence. Keep the file somewhere you control; it contains your calendar text and photos without encryption.
+
+Choose a JSON file (maximum 12 MiB) to validate and preview counts and appearance. Nothing changes during preview or Cancel. Restore uses **replacement**, never merging: download the current calendar first if you want to keep it, tick the explicit whole-calendar confirmation, then choose **Erstatt kalenderen**. Save or cancel task/category/appearance drafts and finish image processing first. Any saved change in another tab after preview requires selecting the file again. Safe restore requires Web Locks (modern Edge/Chrome); download and preview remain available without it. A successful restore reloads all calendar/search/appearance views.
+
+The version-1 format has app=smart-todo, format=calendar-backup, version, exportedAt, state and canonical appearance. Invalid current storage cannot be exported as an empty calendar; a valid backup may explicitly replace it. Invalid/foreign/unsupported files, JPEG decode failures and oversized files are rejected without writes.
+
+Recovery uses a temporary before-image journal and fixed task→appearance locks. If a write fails, the old pair is restored. After an interrupted restore, reload the page to recover before ordinary app use. If storage remains unavailable/full, free space without clearing this site's data and reload. A malformed recovery journal blocks use instead of guessing which data to write; preserve the browser's site data and seek help rather than deleting the journal. The journal requires additional free local storage; if it cannot be written, the calendar stays unchanged. Do not clear site data while recovering.
+
+Browser downloads vary on phones and managed browsers: locate the downloaded JSON in the browser/download app, then transfer the file yourself if needed. This is not cloud backup or cross-device synchronisation. Physical Android and broader user acceptance remain separate.
+
+Verification: node --test app/*.test.mjs and node app/backup-check.mjs (same isolated Playwright setup). Browser evidence is saved under ignored app/test-results/backup-*.png and backup-*.json.
+
+All calendar, category, search, past-overview and appearance reads use one cached saved pair. Startup, storage-event refresh, ordinary writes and replacement acquire task then appearance locks; the pair and its consumers refresh before releasing them. Change notifications identify the stores that actually changed, so an unrelated task save does not warn an open appearance draft.
+
+Recovery frees both replaceable stores before restoring either before-image, retaining the journal until the pair is complete. This also recovers when old tasks plus incoming photos would exceed quota. Image-bearing imports require actual browser decoding. File validation progress/readiness and a one-time successful-restore message are announced. A removed category's unsaved draft can be individually cancelled or discarded through the manager.
+
+The backup browser check also runs `backup-boundary-check.mjs`: empty-device recovery, real JPEG decoder rejection, missing decoder, notification-storage failure, orphan category drafts and actual competing writer/restore and restore/restore operations with coherent-view assertions. All fixtures are fictional and browser contexts are isolated.

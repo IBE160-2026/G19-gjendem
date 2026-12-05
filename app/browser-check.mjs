@@ -8,7 +8,7 @@ try {
   const context = await browser.newContext({viewport:{width:1440,height:1000}});
   const page = await context.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto('http://localhost:5173');
+  await page.goto('http://localhost:5173');await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   assert.equal(await page.locator('[aria-current="date"]').count(), 1);
   await page.locator('.day:not(.empty) .add').first().click();
   assert.equal(await page.getByLabel('Kategori',{exact:true}).inputValue(), 'Ellers');
@@ -18,7 +18,7 @@ try {
   await page.waitForSelector('#editor', {state:'detached'});
   assert.equal(await page.locator('.week .task.jobb .task-title').innerText(), 'Skrive rapport');
   assert.match(await page.locator('.week .task.jobb .task-edit').getAttribute('aria-description'), /Jobb/);
-  await page.reload(); assert.equal(await page.locator('.week .task').count(), 1);
+  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true'); assert.equal(await page.locator('.week .task').count(), 1);
   const month = await page.locator('#month').innerText();
   await page.getByRole('button', {name:'Neste måned'}).click();
   assert.notEqual(await page.locator('#month').innerText(), month);
@@ -32,12 +32,12 @@ try {
   assert.equal(await page.getByLabel('Hva skal du gjøre?').inputValue(), 'Må beholdes');
   page.on('dialog', dialog => dialog.accept());
   await page.getByRole('button', {name:'Avbryt'}).click();
-  await page.reload();
+  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   const dayButtons = page.locator('.day:not(.empty) .add');
   await dayButtons.nth(4).click();
   await page.getByRole('button', {name:'Avbryt'}).click();
   assert.equal(await dayButtons.nth(4).evaluate(el => el === document.activeElement), true);
-  const other = await context.newPage(); await other.goto('http://localhost:5173');
+  const other = await context.newPage(); await other.goto('http://localhost:5173');await other.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   await dayButtons.first().click();
   await other.locator('.day:not(.empty) .add').first().click();
   await other.getByLabel('Hva skal du gjøre?').fill('Fra en annen fane');
@@ -58,7 +58,7 @@ try {
   await page.locator('.week').getByRole('checkbox', {name:'Ferdig: Skrive rapport',exact:true}).click();
   await page.waitForFunction(() => document.querySelector('.task.completed'));
   assert.equal(await page.locator('#editor').count(), 0);
-  await page.reload();
+  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   assert.equal(await page.locator('.week').getByRole('checkbox', {name:'Ferdig: Skrive rapport',exact:true}).isChecked(), true);
   assert.match(await page.locator('.week .completed .task-title').evaluate(el => getComputedStyle(el).textDecorationLine), /line-through/);
   await page.locator('.week').getByRole('button', {name:'Rediger Skrive rapport',exact:true}).click();
@@ -85,7 +85,7 @@ try {
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button',{name:'Slett oppgave'}).click();
   await page.waitForSelector('#editor',{state:'detached'});
-  await page.reload();
+  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('smart-todo.v1')).tasks.some(t => t.title === 'Rapport ferdig')), false);
   await page.getByRole('button',{name:'I dag',exact:true}).click();
   await page.evaluate(() => { window.savedSetItem = Storage.prototype.setItem; Storage.prototype.setItem = () => {throw new Error('quota');}; });
@@ -98,7 +98,7 @@ try {
   await page.waitForFunction(() => document.querySelector('.task.completed'));
   await page.locator('.week').getByRole('button',{name:'Rediger Fra en annen fane',exact:true}).click();
   await page.getByLabel('Hva skal du gjøre?').fill('Min usendte endring');
-  await other.reload();
+  await other.reload();await other.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   await other.locator('.week').getByRole('button',{name:'Rediger Fra en annen fane',exact:true}).click();
   await other.getByLabel('Hva skal du gjøre?').fill('Endret i annen fane');
   await other.getByRole('button',{name:'Lagre oppgave'}).click();
@@ -120,7 +120,7 @@ try {
   await page.screenshot({path:'app/test-results/calendar.png',fullPage:true});
   const corrupt = await browser.newContext();
   await corrupt.addInitScript(() => localStorage.setItem('smart-todo.v1','{broken'));
-  const bad = await corrupt.newPage(); await bad.goto('http://localhost:5173');
+  const bad = await corrupt.newPage(); await bad.goto('http://localhost:5173');await bad.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   assert.match(await bad.locator('#message').innerText(), /ikke lese/);
   assert.equal(await bad.locator('.add:enabled').count(), 0);
   assert.equal(await bad.evaluate(() => localStorage.getItem('smart-todo.v1')), '{broken');

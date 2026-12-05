@@ -167,3 +167,7 @@ Use the existing Norwegian form styling for the new-task repetition select and a
 ## Task search presentation — 5 December 2026
 
 Add a small Søk button among existing calendar actions. Its responsive native dialog uses an opaque white readable surface, named heading, visible close control, labelled text input and unfinished-only checkbox. Keep category and completion readable without colour. Results use wrapping text and 44px minimum controls. Monthly recurrence sections and root-page controls have distinct labels. Preserve the seven-column mobile month, desktop overview and saved colours/photos underneath. Search is a separate results surface; editing reuses the established desktop/day or undated editor. Automated desktop/mobile search checks are recorded; physical Android and user acceptance remain pending.
+
+## Backup presentation — 5 December 2026
+
+Compact Sikkerhetskopi entry among the calendar actions. Use an opaque white native dialog, labelled heading/file input/confirmation, wrapping action buttons and a scrollable maximum-height surface at phone and PC widths. Show the preview explanation and counts as text; do not interpret imported labels as HTML. Keep background photos and ordinary calendar layout underneath. Error and status messages use explicit Norwegian text rather than colour alone.

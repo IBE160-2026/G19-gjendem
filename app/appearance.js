@@ -1,23 +1,7 @@
-export const appearanceKey='smart-todo.appearance.v1';
-export const defaultAppearance={version:1,background:'#f5f6f8',calendar:'#ffffff',days:'#ffffff',image:'',gridImage:''};
-export function parseAppearance(raw) {
-  if(raw===null)return {...defaultAppearance};
-  const value=JSON.parse(raw);
-  if(!value || value.version!==1 || !['background','calendar','days'].every(k=>/^#[0-9a-f]{6}$/i.test(value[k])) || typeof value.image!=='string' || value.image.length>1500000 || (value.image!==''&&!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value.image)))throw Error('Ugyldig lagret utseende. Velg nytt utseende eller tilbakestill.');
-  const gridImage=value.gridImage===undefined?'':value.gridImage;
-  if(typeof gridImage!=='string'||gridImage.length>1500000||(gridImage!==''&&!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(gridImage)))throw Error('Ugyldig lagret kalenderbilde. Velg nytt bilde eller tilbakestill.');
-  return {version:1,background:value.background,calendar:value.calendar,days:value.days,image:value.image,gridImage};
-}
-export function textColour(hex) {
-  const channels=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
-  const light=channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;
-  return light>.179?'#000000':'#ffffff';
-}
-export function saveAppearance(storage,value,expected) {
-  const raw=JSON.stringify(value);parseAppearance(raw);
-  if(storage.getItem(appearanceKey)!==expected)throw Error('Utseendet er endret i en annen fane. Trykk Avbryt og åpne på nytt.');
-  storage.setItem(appearanceKey,raw);return raw;
-}
+import {appearanceKey,defaultAppearance,parseAppearance,saveAppearance,textColour} from './appearance-state.js';
+export {appearanceKey,defaultAppearance,parseAppearance,saveAppearance,textColour} from './appearance-state.js';
+import {calendarStorage,calendarWrite,journalKey} from './restore-storage.js';
+export let appearanceHasDraft=()=>false;
 async function imageData(file) {
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('Velg et JPG-, PNG- eller WebP-bilde på maks 10 MB.');
   const bitmap=await createImageBitmap(file);
@@ -31,7 +15,7 @@ async function imageData(file) {
     return result;
   } finally {bitmap.close();}
 }
-if(typeof document!=='undefined') {
+export function initializeAppearance() {
   const panel=document.querySelector('#appearance-panel'),toggle=document.querySelector('#appearance-toggle'),error=document.querySelector('#appearance-error'),status=document.querySelector('#appearance-status');
   const save=document.querySelector('#appearance-save');
   const images=[{key:'image',input:'appearance-image',state:'appearance-image-state',remove:'appearance-remove'},{key:'gridImage',input:'appearance-grid-image',state:'appearance-grid-state',remove:'appearance-grid-remove'}];
@@ -39,6 +23,7 @@ if(typeof document!=='undefined') {
   const imageErrors={image:'',gridImage:''};
   const processing=()=>pending.size>0;
   let draft={...defaultAppearance},snapshot=null,dirty=false,saving=false;
+  appearanceHasDraft=()=>dirty||saving||processing();
   const controls=['background','calendar','days'];
   function apply(value) {
     const style=document.documentElement.style;
@@ -60,7 +45,7 @@ if(typeof document!=='undefined') {
     save.disabled=processing()||saving;
   }
   function load() {
-    try {snapshot=localStorage.getItem(appearanceKey);draft=parseAppearance(snapshot);error.textContent='';}
+    try {snapshot=calendarStorage.getItem(appearanceKey);draft=parseAppearance(snapshot);error.textContent='';}
     catch(failure){draft={...defaultAppearance};error.textContent=failure.message;}
     dirty=false;imageErrors.image='';imageErrors.gridImage='';apply(draft);sync();
   }
@@ -95,13 +80,13 @@ if(typeof document!=='undefined') {
     event.preventDefault();if(processing()||saving)return;saving=true;
     const elements=[...panel.querySelectorAll('input,button')].map(el=>[el,el.disabled]);elements.forEach(([el])=>el.disabled=true);
     try {
-      const write=()=>{snapshot=saveAppearance(localStorage,draft,snapshot);};
-      if(navigator.locks)await navigator.locks.request('smart-todo-appearance',write);else write();
+      const write=()=>{snapshot=saveAppearance(calendarStorage,draft,snapshot);};
+      await calendarWrite(write);
       dirty=false;error.textContent='';status.textContent='Utseendet er lagret på denne nettleseren.';
     } catch(failure){error.textContent=failure.message.startsWith('Utseendet er endret')?failure.message:'Utseendet ble ikke lagret. Prøv å fjerne bildet eller frigjøre lagringsplass. Valgene dine er beholdt.';}
     finally {saving=false;elements.forEach(([el,disabled])=>el.disabled=disabled);sync();}
   });
   window.addEventListener('beforeunload',event=>{if(dirty||processing()){event.preventDefault();event.returnValue='';}});
-  window.addEventListener('storage',event=>{if(event.key!==appearanceKey&&event.key!==null)return;if(!panel.hidden){status.textContent='Lagret utseende er endret i en annen fane. Avbryt for å hente siste versjon.';}else load();});
+  window.addEventListener('saved-state',event=>{if(![null,appearanceKey,journalKey].includes(event.detail.key))return;if(dirty||saving||processing()){status.textContent='Lagret utseende er endret i en annen fane. Avbryt for å hente siste versjon.';}else {load();status.textContent='';}});
   load();
 }

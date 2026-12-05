@@ -255,3 +255,12 @@ body:has(#mobile-day[open]){overflow:hidden}
 .search-task strong,.search-task span{display:block}.search-task span{font-size:13px;margin-top:6px}
 .search-dates{padding:12px}.search-dates h3{margin:4px 0 12px}.search-dates .search-task{margin-top:8px;border-radius:8px}
 @media(max-width:520px){#search-dialog{padding:12px}.search-header h2{font-size:20px}.search-month-nav{flex-wrap:wrap}}
+
+/* Backup stays readable on narrow phones and with custom appearance. */
+#backup-dialog { width:min(38rem,calc(100% - 2rem)); max-height:85dvh; overflow:auto; box-sizing:border-box; padding:1.4rem; border:1px solid #ccd2dc; border-radius:16px; color:#172331; background:#fff; }
+#backup-dialog::backdrop { background:#14223588; }
+#backup-dialog label { display:block; margin:1rem 0; }
+#backup-dialog input[type=file] { display:block; width:100%; margin-top:.5rem; }
+#backup-dialog button { margin:.3rem .3rem .3rem 0; white-space:normal; }
+#backup-preview { border-top:1px solid #ccd2dc; margin-top:1rem; }
+#recovery-error { padding:1.5rem; background:#fff; }

@@ -1,3 +1,4 @@
+import {assertWritable} from './restore-storage.js';
 export const categories = ['Jobb', 'Skole', 'Familie', 'Ellers'];
 export const storageKey = 'smart-todo.v1';
 export const holidayMinYear=1900, holidayMaxYear=2099;
@@ -107,12 +108,12 @@ export function editCategory(storage,id,name,color,expected) {
   if (!name || name.length>40) throw new Error('Skriv et kategorinavn på 1–40 tegn.');
   if (list.some(c=>c.id!==id && categoryKey(c.name)===categoryKey(name))) throw new Error('En kategori med dette navnet finnes allerede.');
   if (!/^#[0-9a-f]{6}$/i.test(color)) throw new Error('Velg en gyldig farge.');
-  storage.setItem(storageKey,JSON.stringify({...state,categoryOverrides:{...state.categoryOverrides,[id]:{name,color}}}));
+  assertWritable(storage); storage.setItem(storageKey,JSON.stringify({...state,categoryOverrides:{...state.categoryOverrides,[id]:{name,color}}}));
   return state.tasks;
 }
 export function readTasks(storage, ranges = []) { return resolveTasks(readState(storage), ranges); }
 function writeTasks(storage, state, tasks) {
-  storage.setItem(storageKey, JSON.stringify({...state,tasks}));
+  assertWritable(storage); storage.setItem(storageKey, JSON.stringify({...state,tasks}));
   return tasks;
 }
 export function addCategory(storage, name, color) {
@@ -126,7 +127,7 @@ export function addCategory(storage, name, color) {
   for(let suffix=2;list.some(c=>categoryKey(c.id)===categoryKey(id));suffix++) id=`${name.slice(0,30)}~${suffix}`;
   const next={...state,customCategories:[...(state.customCategories ?? []),{name:id,color}]};
   if(id!==name) next.categoryOverrides={...state.categoryOverrides,[id]:{name,color}};
-  storage.setItem(storageKey,JSON.stringify(next));
+  assertWritable(storage); storage.setItem(storageKey,JSON.stringify(next));
   return state.tasks;
 }
 export function addTask(storage, task) {
@@ -233,7 +234,7 @@ export function addSeries(storage,task,frequency) {
   const state=readState(storage), series={id:task.id,task:{...task},frequency,exceptions:[]};
   const next={...state,series:[...(state.series??[]),series]};
   validateSeries(next,[...categories,...(state.customCategories??[]).map(c=>c.name)]);
-  storage.setItem(storageKey,JSON.stringify(next));return resolveTasks(next);
+  assertWritable(storage); storage.setItem(storageKey,JSON.stringify(next));return resolveTasks(next);
 }
 function stale() {const error=new Error('Task changed in another tab');error.code='conflict';throw error;}
 const snapshotEqual=(a,b)=>{
@@ -255,7 +256,7 @@ function changeOccurrence(storage,state,series,id,change,expected) {
   const edited=prior?.edited || (change!==null && ['title','description','date','category','start','end'].some(key=>Object.hasOwn(change,key) && change[key]!==current[key]));
   const exception={originalDate:date,task:updated,edited:Boolean(edited),...(prior?.retained?{retained:true}:{})};
   series.exceptions=[...series.exceptions.filter(e=>e.originalDate!==date),exception];
-  storage.setItem(storageKey,JSON.stringify(state));return resolveTasks(state);
+  assertWritable(storage); storage.setItem(storageKey,JSON.stringify(state));return resolveTasks(state);
 }
 export function stopSeries(storage,seriesId,expected,now=new Date()) {
   const state=readState(storage), series=(state.series??[]).find(s=>s.id===seriesId);
@@ -263,7 +264,7 @@ export function stopSeries(storage,seriesId,expected,now=new Date()) {
   if(expected && !snapshotEqual(occurrence(series,expected.recurrence?.originalDate??''),expected))stale();
   series.stoppedAfter=dateKey(now);
   series.exceptions=series.exceptions.map(e=>e.task && (e.task.completed || e.edited) ? {...e,retained:true} : e);
-  storage.setItem(storageKey,JSON.stringify(state));return resolveTasks(state);
+  assertWritable(storage); storage.setItem(storageKey,JSON.stringify(state));return resolveTasks(state);
 }
 export function pastSummary(storage,now=new Date()) {
   const state=readState(storage), today=dateKey(now), yesterday=shiftDate(today,-1);

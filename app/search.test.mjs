@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {searchTasks,searchSeriesMonth,readState,storageKey,addSeries,changeTask,stopSeries} from './model.js';
 const task=(id,title='Søk æøå',date='2020-01-01')=>({id,title,date,category:'Jobb'});
 const options={today:'2026-12-05'};
-const memory=()=>{let raw=JSON.stringify({version:1,tasks:[]});return {getItem:()=>raw,setItem:(_,v)=>raw=v};};
+const memory=()=>{let raw=JSON.stringify({version:1,tasks:[]});return {getItem:key=>key===storageKey?raw:null,setItem:(_,v)=>raw=v};};
 test('literal NFC case-insensitive title/description matches include undated archived records',()=>{
  const state={tasks:[task('a','Åse [.*]',''),{...task('b','Other','2090-01-01'),description:'BLÅBÆR',completed:true,archived:true}]};
  assert.equal(searchTasks(state,'  A\u030ase [.*] ')[0].id,'a');assert.equal(searchTasks(state,'blåbær')[0].id,'b');
@@ -20,12 +20,12 @@ test('changed matching exceptions, deletion, undated and stopped-away slots reta
  changeTask(store,'occurrence:s:2026-12-02',{title:'Needle',date:''});
  changeTask(store,'occurrence:s:2026-12-03',null);
  changeTask(store,'occurrence:s:2026-12-06',{completed:true});changeTask(store,'occurrence:s:2026-12-06',{completed:false});
- stopSeries(store,'s',undefined,new Date(2026,11,5));const before=store.getItem();const state=readState(store);
+ stopSeries(store,'s',undefined,new Date(2026,11,5));const before=store.getItem(storageKey);const state=readState(store);
  const root=searchTasks(state,'needle',options)[0];assert.equal(root.nearestDate,'2040-02-03');assert.equal(root.undated,true);
  assert.deepEqual(searchSeriesMonth(state,'s','needle','2040-02').dated.map(t=>t.id),['occurrence:s:2026-12-01']);
  assert.equal(searchSeriesMonth(state,'s','needle','2040-02').undated[0].id,'occurrence:s:2026-12-02');
  assert.deepEqual(searchSeriesMonth(state,'s','template','2026-12').dated.map(t=>t.date),['2026-12-04','2026-12-05']);
- assert.equal(store.getItem(),before);
+ assert.equal(store.getItem(storageKey),before);
 });
 test('all completed, deleted or changed slots cannot create phantom groups',()=>{
  for(const change of [{completed:true},null,{title:'Other'}]){
@@ -44,5 +44,5 @@ test('monthly clamping and exception-only histories stay finite and chronologica
 test('root ordering is Norwegian and stable; corrupt data is rejected without writes',()=>{
  const state={tasks:[task('z','Å'),task('b','Same'),task('a','Same'),task('x','Æ'),task('y','Ø')]};
  assert.deepEqual(searchTasks({...state,tasks:state.tasks.map(t=>({...t,description:'match'}))},'match').map(r=>r.id),['a','b','x','y','z']);
- const store=memory();store.setItem(storageKey,'{broken');assert.throws(()=>readState(store));assert.equal(store.getItem(),'{broken');
+ const store=memory();store.setItem(storageKey,'{broken');assert.throws(()=>readState(store));assert.equal(store.getItem(storageKey),'{broken');
 });

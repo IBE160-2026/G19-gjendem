@@ -10,7 +10,7 @@ try {
  for(const width of [1440,390]) {
   const context=await browser.newContext({viewport:{width,height:1000},timezoneId:'Europe/Oslo'});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.clock.setFixedTime(new Date('2026-12-05T12:00:00+01:00'));await page.goto('http://127.0.0.1:5173');
+  await page.clock.setFixedTime(new Date('2026-12-05T12:00:00+01:00'));await page.goto('http://127.0.0.1:5173');await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   await page.evaluate(async()=>{
    const m=await import('/model.js');const task=(id,title,date='2040-01-03')=>({id,title,date,category:'Jobb'});
    m.addTask(localStorage,task('far','Blåbær [.*]'));m.addTask(localStorage,task('loose','Løs åse',''));
@@ -25,7 +25,7 @@ try {
    m.addSeries(localStorage,task('maximum','Øvre grense','9999-12-01'),'monthly');
    for(let i=0;i<55;i++)m.addTask(localStorage,task(`page${i}`,`Side ${String(i).padStart(2,'0')}`));
    m.editCategory(localStorage,'Jobb','Arbeid','#123456');
-  });await page.reload();
+  });await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   const before=await page.evaluate(()=>localStorage.getItem('smart-todo.v1'));
   const open=()=>page.locator('#search-open').click(),query=text=>page.locator('#search-query').fill(text);
   await page.locator('#category-filter').selectOption('Familie');await open();
@@ -56,7 +56,7 @@ try {
   await page.screenshot({path:fileURLToPath(new URL(`./test-results/search-${width}.png`,import.meta.url))});
   assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.v1')),before);
   // A real second tab emits native storage events; surviving controls retain focus.
-  const other=await context.newPage();await other.goto('http://127.0.0.1:5173');await page.bringToFront();
+  const other=await context.newPage();await other.goto('http://127.0.0.1:5173');await other.waitForFunction(()=>document.documentElement.dataset.ready==='true');await page.bringToFront();
   const updateOther=async()=>{
    await page.evaluate(()=>{window.searchStorageEvents=0;window.addEventListener('storage',()=>window.searchStorageEvents++,{once:true});});
    await other.evaluate(async()=>{const m=await import('/model.js');m.changeTask(localStorage,'page0',{description:crypto.randomUUID()});});
@@ -97,9 +97,9 @@ try {
   await page.getByRole('button',{name:'Avbryt',exact:true}).click();await open();await query('Blåbær');
   // Change without a storage event to exercise the final fresh read at selection.
   await page.evaluate(async()=>{const m=await import('/model.js');m.changeTask(localStorage,'far',null);});
-  await page.locator('.search-task').click();assert.match(await page.locator('#search-error').innerText(),/endret eller slettet/);assert.equal(await page.locator('#editor').count(),0);
+  await page.locator('.search-task').click();await page.waitForFunction(()=>document.querySelector('#search-error').textContent.includes('endret eller slettet'));assert.match(await page.locator('#search-error').innerText(),/endret eller slettet/);assert.equal(await page.locator('#editor').count(),0);
   await page.evaluate(()=>{localStorage.setItem('smart-todo.v1','corrupt');window.dispatchEvent(new StorageEvent('storage',{key:'smart-todo.v1'}));});
-  assert.match(await page.locator('#search-error').innerText(),/kunne ikke lese/);assert.equal(await page.locator('#search-status').innerText(),'');assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.v1')),'corrupt');
+  await page.waitForFunction(()=>document.querySelector('#search-error').textContent.includes('kunne ikke lese'));assert.match(await page.locator('#search-error').innerText(),/kunne ikke lese/);assert.equal(await page.locator('#search-status').innerText(),'');assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.v1')),'corrupt');
   assert.deepEqual(errors,[]);await context.close();console.log(`Search checks passed: ${width}px`);
  }
 }finally{await browser.close();}

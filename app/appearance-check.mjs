@@ -4,10 +4,10 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'
 const browser=await chromium.launch({headless:true,channel:'msedge'});
 try{
  const context=await browser.newContext({viewport:{width:1500,height:1100}}),page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://localhost:5173');
+ await page.goto('http://localhost:5173');await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
  const date=await page.locator('[aria-current=date]').getAttribute('data-date');
  const data={version:1,tasks:[{id:'x',title:'Testoppgave',category:'Jobb',date,start:'12:00',end:'13:00'},{id:'y',title:'Overlapper',category:'Skole',date,start:'12:30',end:'13:30'}]};
- await page.evaluate(data=>localStorage.setItem('smart-todo.v1',JSON.stringify(data)),data);await page.reload();
+ await page.evaluate(data=>localStorage.setItem('smart-todo.v1',JSON.stringify(data)),data);await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
  const stored=await page.evaluate(()=>localStorage.getItem('smart-todo.v1'));
  const open=()=>page.locator('#appearance-toggle').click();const save=async()=>{await page.locator('#appearance-save').click();await page.locator('#appearance-status').filter({hasText:'er lagret'}).waitFor();};
  await page.locator(`[data-date="${date}"] .add`).click();await page.getByLabel('Hva skal du gjøre?',{exact:true}).fill('Behold utkast');
@@ -17,7 +17,7 @@ try{
  await page.locator('#appearance-cancel').click();assert.equal(await page.getByLabel('Hva skal du gjøre?',{exact:true}).inputValue(),'Behold utkast');
  page.once('dialog',d=>d.accept());await page.locator('#editor').getByRole('button',{name:'Avbryt',exact:true}).click();
  await open();await page.locator('[data-theme=ocean]').click();await save();
- const saved=await page.evaluate(()=>localStorage.getItem('smart-todo.appearance.v1'));await page.reload();
+ const saved=await page.evaluate(()=>localStorage.getItem('smart-todo.appearance.v1'));await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
  assert.equal(await page.locator('.calendar-card').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(241, 247, 252)');
  await open();await page.locator('#appearance-reset').click();await page.locator('#appearance-cancel').click();assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.appearance.v1')),saved);
  await open();await page.locator('#appearance-days').fill('#000000');
@@ -30,10 +30,12 @@ try{
  await page.locator('#appearance-image').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from(fixture,'base64')});
  await page.locator('#appearance-image-state').filter({hasText:'valgt'}).waitFor();await save();
  assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundSize),'cover');
- await page.reload();assert.match(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/jpeg/);
+ await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');assert.match(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/jpeg/);
  await open();await page.locator('#appearance-image').setInputFiles({name:'invalid.png',mimeType:'image/png',buffer:Buffer.from('not image')});await page.locator('#appearance-image-error').filter({hasText:'Kunne ikke lese'}).waitFor();
  assert.match(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/jpeg/);
- const other=await context.newPage();await other.goto('http://localhost:5173');await other.locator('#appearance-toggle').click();await other.locator('[data-theme=warm]').click();await other.locator('#appearance-save').click();await other.locator('#appearance-status').filter({hasText:'er lagret'}).waitFor();
+ // Rejected image decoding leaves a clean panel; create a real draft for stale-save protection.
+ await page.locator('#appearance-days').fill('#123456');
+ const other=await context.newPage();await other.goto('http://localhost:5173');await other.waitForFunction(()=>document.documentElement.dataset.ready==='true');await other.locator('#appearance-toggle').click();await other.locator('[data-theme=warm]').click();await other.locator('#appearance-save').click();await other.locator('#appearance-status').filter({hasText:'er lagret'}).waitFor();
  const latestSaved=await page.evaluate(()=>localStorage.getItem('smart-todo.appearance.v1'));
  const draftDays=await page.locator('#appearance-days').inputValue();
  const draftImage=await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundImage);
@@ -42,7 +44,7 @@ try{
  assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundImage),draftImage);
  assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.appearance.v1')),latestSaved);
  await page.locator('#appearance-cancel').click();
- await open();await page.locator('#appearance-reset').click();await save();await page.reload();assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+ await open();await page.locator('#appearance-reset').click();await save();await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
  assert.equal(await page.evaluate(()=>localStorage.getItem('smart-todo.v1')),stored);
  // A late image decode must not undo Cancel.
  await open();await page.evaluate(()=>{window.realBitmap=window.createImageBitmap;window.createImageBitmap=(...args)=>new Promise((resolve,reject)=>{window.finishBitmap=()=>window.realBitmap(...args).then(resolve,reject);});});
@@ -51,15 +53,14 @@ try{
  await open();await page.locator('#appearance-calendar').fill('#121212');await page.locator('#appearance-days').fill('#000000');await save();
  await page.locator('#appearance-cancel').click();await page.screenshot({path:'app/test-results/appearance.png',fullPage:true});
  assert.equal(await page.locator('.week .conflict').count(),2);
- // Independent storage locks must never leave either feature's controls disabled.
+ // Coordinated overlapping saves must never leave either feature's controls disabled.
  await open();await page.locator('#appearance-calendar').fill('#ac1825');await page.locator('#appearance-days').fill('#386db1');
- await page.evaluate(()=>{window.realLock=navigator.locks.request.bind(navigator.locks);window.pending={};navigator.locks.request=(name,fn)=>new Promise((resolve,reject)=>{window.pending[name]=()=>Promise.resolve().then(fn).then(resolve,reject);});});
- await page.locator('#appearance-save').click();await page.waitForFunction(()=>!!window.pending['smart-todo-appearance']);
- await page.locator('.week [data-task-id=x] input').click();await page.waitForFunction(()=>!!window.pending['smart-todo-save']);
- await page.evaluate(()=>window.pending['smart-todo-appearance']());await page.locator('#appearance-status').filter({hasText:'er lagret'}).waitFor();
- await page.evaluate(()=>window.pending['smart-todo-save']());await page.waitForFunction(()=>document.querySelector('.week [data-task-id=x]').classList.contains('completed'));
+ await page.evaluate(()=>{window.held=false;window.hold=navigator.locks.request('smart-todo-save',()=>new Promise(resolve=>{window.release=resolve;window.held=true;}));});await page.waitForFunction(()=>window.held);
+ await page.locator('#appearance-save').click();await page.waitForFunction(async()=>(await navigator.locks.query()).pending.some(lock=>lock.name==='smart-todo-save'));
+ await page.locator('.week [data-task-id=x] input').click();await page.waitForFunction(async()=>(await navigator.locks.query()).pending.filter(lock=>lock.name==='smart-todo-save').length===2);
+ await page.evaluate(()=>window.release());await page.locator('#appearance-status').filter({hasText:'er lagret'}).waitFor();
+ await page.waitForFunction(()=>document.querySelector('.week [data-task-id=x]').classList.contains('completed'));
  assert.equal(await page.locator('#appearance-background').isEnabled(),true);assert.equal(await page.locator('#appearance-cancel').isEnabled(),true);
- await page.evaluate(()=>navigator.locks.request=window.realLock);
  await page.locator('#appearance-cancel').click();
  await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error('quota');};});await page.locator('.week [data-task-id=x] input').click();await page.locator('#message').filter({hasText:'ikke lagret'}).waitFor();
  assert.equal(await page.locator('#message').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');

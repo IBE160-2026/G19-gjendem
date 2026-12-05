@@ -8,7 +8,7 @@ try {
     const context=await browser.newContext({viewport:{width,height:1000},timezoneId:'Europe/Oslo'});
     const page=await context.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.clock.setFixedTime(new Date('2026-11-29T12:00:00+01:00'));
-    await page.goto('http://localhost:5173');
+    await page.goto('http://localhost:5173');await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
     const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('smart-todo.v1')));
     const save=()=>page.getByRole('button',{name:'Lagre oppgave',exact:true}).click();
     const fail=()=>page.evaluate(()=>{window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota');};});
@@ -26,7 +26,7 @@ try {
     await page.setViewportSize({width,height:1000});await restore();await save();
     await page.waitForSelector('#editor',{state:'detached'});
     assert.equal((await state()).series.length,1);assert.equal((await state()).tasks.length,0);
-    await page.reload();assert.equal(await page.locator('#calendar .task').count(),2);
+    await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');assert.equal(await page.locator('#calendar .task').count(),2);
     await page.locator('#next').click();assert.equal(await page.locator('#calendar .task').count(),31);
     for(let i=0;i<6;i++)await page.locator('#next').click();
     assert.equal((await page.locator('#month').innerText()).toLowerCase(),'juni 2027');
@@ -41,7 +41,7 @@ try {
     assert.equal(await page.locator('[data-date="2026-11-29"] .task').count(),0);
     await page.locator('[data-date="2026-11-30"] .task-edit').click();
     page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Slett oppgave',exact:true}).click();
-    await page.waitForSelector('#editor',{state:'detached'});await page.reload();
+    await page.waitForSelector('#editor',{state:'detached'});await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
     assert.equal(await page.locator('[data-date="2026-11-30"] .task').count(),0);
     // Checkbox action from upcoming is independent; completion is retained by stop.
     await page.locator('#period-upcoming input[type=checkbox]').first().click();
@@ -51,7 +51,7 @@ try {
     await fail();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Stopp gjentakelse',exact:true}).click();
     assert.match(await page.locator('#editor [role=alert]').innerText(),/ikke lagret/);assert.equal((await state()).series[0].stoppedAfter,undefined);
     await restore();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Stopp gjentakelse',exact:true}).click();
-    await page.waitForSelector('#editor',{state:'detached'});await page.reload();
+    await page.waitForSelector('#editor',{state:'detached'});await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
     assert.equal((await state()).series[0].stoppedAfter,'2026-11-29');
     await page.locator('#next').click();
     assert.equal(await page.locator('#calendar .task').count(),2); // edited moved occurrence + preserved completion
@@ -59,16 +59,16 @@ try {
     await page.locator('#completed-panel input[type=checkbox]').click();
     await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('smart-todo.v1')).series[0].exceptions.some(e=>e.task?.completed));
     assert.equal(await page.locator('#calendar .task').count(),2);
-    await page.reload();await page.locator('#next').click();
+    await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');await page.locator('#next').click();
     assert.equal(await page.locator('#calendar .task').count(),2);
     assert.deepEqual(errors,[]);
     await context.close();
   }
   // Ancient history keeps an exact total, oldest first, and one-occurrence actions in its dialog.
   const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Europe/Oslo'});
-  const page=await context.newPage();await page.clock.setFixedTime(new Date('2026-11-29T12:00:00+01:00'));await page.goto('http://localhost:5173');
+  const page=await context.newPage();await page.clock.setFixedTime(new Date('2026-11-29T12:00:00+01:00'));await page.goto('http://localhost:5173');await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   await page.evaluate(async()=>{const m=await import('/model.js');m.addSeries(localStorage,{id:'old',title:'Gammel rutine',date:'2020-01-01',category:'Jobb'},'daily');});
-  await page.reload();assert.match(await page.locator('#past-count').innerText(),/^2524 /);
+  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');assert.match(await page.locator('#past-count').innerText(),/^2524 /);
   await page.locator('#past-open').click();assert.match(await page.locator('#past-list li').first().innerText(),/1. januar 2020/);
   assert.equal(await page.locator('#past-list li').count(),90);
   const historyEdges=async()=>{const dates=await page.locator('#past-list li').evaluateAll(rows=>rows.map(row=>row.dataset.pastId.slice(-10)));return [dates[0],dates.at(-1)];};
@@ -97,7 +97,7 @@ try {
       m.addTask(localStorage,{id:'first',title:'Første',date:'2020-01-01',category:'Jobb'});
       m.addTask(localStorage,{id:'later',title:'Neste',date:'2020-07-01',category:'Jobb'});
     });
-    await page.reload();await page.locator('#past-open').click();
+    await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');await page.locator('#past-open').click();
     await page.getByRole('button',{name:'90 dager senere',exact:true}).click();
     await page.getByRole('button',{name:'90 dager tidligere',exact:true}).click();
     if(action==='complete')await page.locator('#past-list button[data-action=complete]').click();
