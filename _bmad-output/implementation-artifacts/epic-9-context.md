@@ -42,3 +42,7 @@ No numbered Epic 9 stories have been defined in the approved planning artifacts.
 - Epic 8 recurrence is implemented locally and independently reviewed, with user acceptance pending. Its unbounded schedules and finite exceptions constrain search design from the outset.
 - Epic 7 supplies responsive layouts and shared editing behaviour; physical Android keyboard/touch checks remain pending and must not be claimed complete by automated search checks.
 - Reconcile the resulting search decisions with the PRD and UX records before implementation. Epic 5 acceptance and deferred Epic 6 AI planning are not completed by this work.
+
+## User decisions — 5 December 2026
+
+The user confirmed a small Søk button with a separate results window, both unfinished and completed tasks by default, and grouped recurring activities expanded to choose dates. These decisions supersede the corresponding open alternatives above. The detailed interaction proposal is recorded in spec-9-task-search.md and awaits final approval before implementation.
