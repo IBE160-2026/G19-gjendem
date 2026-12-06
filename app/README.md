@@ -1,6 +1,6 @@
-# Smart To-Do — first working slice
+# Smart To-Do — detailed app guide
 
-Requires Node.js (verified locally with 24.19.0). No package installation is needed.
+For the current overview, published app link and startup instructions, see the [project README](../README.md). The app needs no package installation; the optional browser-test tools below are separate. Dated verification counts describe the revision tested at that time.
 
 Holidays: named Norwegian public holidays appear as red dates, names and a small bottom-right Norwegian flag. Includes New Year's Day, Maundy Thursday, Good Friday, Easter Sunday/Monday, 1 and 17 May, Ascension, Pentecost Sunday/Monday and Christmas Day/Boxing Day. Coincident dates retain both names (17 May 2027 is also Pentecost Monday). This is a named-holiday indicator, not the official flag-day calendar; ordinary Sundays and holiday eves are not separately labelled. Current annual rules are calculated for 1900–2099 rather than reconstructing historical law; outside this range a notice is shown and tasks still work. Nothing is inserted into task storage. The calculation works offline. Tests: `node --test app/holidays.test.mjs`, `node app/holidays-check.mjs`.
 
@@ -50,7 +50,21 @@ Run automated model checks:
 node --test app/model.test.mjs
 ```
 
-Optional browser suites (with the local server running and Playwright installed or PLAYWRIGHT_MODULE set to its module path): `node app/browser-check.mjs`, `node app/timetable-check.mjs` and `node app/sidebar-check.mjs`. They use isolated browser contexts, not the user's calendar data.
+## Optional browser-test setup
+
+Install Microsoft Edge and keep `node app/server.mjs` running in one terminal. In a second PowerShell terminal at the repository root, install Playwright in a separate test-tools folder (requires internet for installation):
+
+```powershell
+$testTools = Join-Path $env:LOCALAPPDATA 'SmartToDo-test-tools'
+New-Item -ItemType Directory -Force -Path $testTools | Out-Null
+npm install --prefix "$testTools" playwright
+$env:PLAYWRIGHT_MODULE = Join-Path $testTools 'node_modules/playwright'
+node app/week-check.mjs
+```
+
+If Playwright is already installed, set `PLAYWRIGHT_MODULE` to that installation's absolute module directory instead. Tests launch installed Edge in isolated profiles with fictional data, never your saved calendar. Generated evidence stays under ignored `app/test-results/`.
+
+Other checks use the same setup: `node app/browser-check.mjs`, `node app/timetable-check.mjs`, `node app/sidebar-check.mjs`, `node app/recurrence-check.mjs`, `node app/search-check.mjs`, `node app/backup-check.mjs`, `node app/appearance-check.mjs`, `node app/desktop-fit-check.mjs` and `node app/responsive-check.mjs`. Additional focused checks are named alongside their features below/above. Installing test tools does not establish that these checks or the clean-machine acceptance run have passed.
 
 Manual acceptance: add a task using a day's plus, confirm Ellers is the default, select another category and date, save, reload and verify it remains. Check previous/next month and I dag. Enter a blank title; it must not save. Cancel an edited form and verify the discard confirmation. The first working slice uses a small allowlisted Node HTTP server instead of the proposed Vite toolchain; the app itself is standard browser HTML/CSS/JavaScript.
 
