@@ -53,7 +53,7 @@ node app/week-check.mjs
 
 Browser checks use fictional data in isolated profiles. They do not use your saved calendar. Screenshots and other generated test results are ignored by Git.
 
-**Latest recorded verification, 5 December 2026:** 57 unit tests passed, plus week, recurrence, search, appearance, timetable, backup-boundary, desktop-fit and responsive browser checks. See [verification and review evidence](_bmad-output/implementation-artifacts/spec-11-week-overview.md). This README revision does not claim a new test run.
+**Latest verification, 6 December 2026:** The [ten-task calendar check](_bmad-output/implementation-artifacts/epic-5-calendar-acceptance.md) passed on the published app at PC and mobile widths. On 5 December, 57 unit tests and the feature browser checks passed; see [verification and review evidence](_bmad-output/implementation-artifacts/spec-11-week-overview.md). These are automated checks, not external user trials.
 
 ## Storage and limitations
 
@@ -65,7 +65,7 @@ The app has no login, sharing, external calendar integration or background remin
 
 ## Project status
 
-Calendar features through **Epic 11 — week overview** are implemented. Overall calendar acceptance is still open: a ten-task acceptance run, two external user trials, clean-environment startup, physical Android Chrome checks and broader published-site/user acceptance. Automated checks do not replace those activities.
+Calendar features through **Epic 11 — week overview** are implemented. The automated ten-task run is recorded. Overall calendar acceptance is still open: [two external user trials](_bmad-output/implementation-artifacts/epic-5-user-trials.md), clean-environment startup, physical Android Chrome checks and broader user acceptance. Automated checks do not replace those activities.
 
 AI remains **Epic 6**, after calendar acceptance. Provider, costs, server-side credentials, assessor test mode and live evaluation still need detailed planning. The [epic overview](_bmad-output/planning-artifacts/epics-and-stories-overview.md) distinguishes delivered work from remaining acceptance.
 

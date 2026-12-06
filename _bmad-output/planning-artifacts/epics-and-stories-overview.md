@@ -72,7 +72,7 @@ Task category colours, red conflict cues and text remain readable. Surrounding a
 - **5.2 External user trials:** Have two other people try the calendar, record difficulties and address the problems found.
 - **5.3 Assessor startup:** Verify that another person can start the app and run the documented tests on their own PC using the README.
 
-These are pending activities. Existing automated tests do not establish completion of these user trials or acceptance runs. Use this epic to verify the added features as well as the existing core calendar.
+**Status — 6 December 2026:** The automated ten-task run for 5.1 passed on the published app at desktop and mobile widths; see [expected/actual results](../implementation-artifacts/epic-5-calendar-acceptance.md). Human acceptance remains open. The [two-participant trial guide](../implementation-artifacts/epic-5-user-trials.md) is ready, and the owner can recruit two testers; no participant results have been recorded. Story 5.3 is also pending. Automated checks do not establish completion of external trials or physical Android acceptance.
 
 ## Epic 6 — AI assistance after the calendar is complete
 
