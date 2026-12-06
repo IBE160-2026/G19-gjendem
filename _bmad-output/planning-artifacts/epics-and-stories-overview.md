@@ -15,7 +15,7 @@ This is the current delivery overview, reconciled on 6 December 2026. It began w
 | 2 — Categories | Implemented, locally accepted | Included in calendar-wide trials |
 | 3 — Appearance | Implemented, locally accepted; 3.5 visually approved | Browser zoom and overall usability checks |
 | 4 — Holidays | Implemented, locally accepted | Included in calendar-wide trials |
-| 5 — Calendar acceptance | Pending | Ten-task run, two external users, clean-environment startup |
+| 5 — Calendar acceptance | Automated ten-task run passed | Two external users, human acceptance and clean-environment startup |
 | 6 — AI | Deferred; provisional stories only | Provider, costs, credentials, test mode and live evaluation after calendar acceptance |
 | 7 — Responsive layouts | 7.1–7.4 implemented; automated 7.5 checks recorded | Physical Android Chrome touch/keyboard/rotation |
 | 8 — Recurrence | Implemented and automatically checked | User/device acceptance |
@@ -23,7 +23,7 @@ This is the current delivery overview, reconciled on 6 December 2026. It began w
 | 10 — Backup | Implemented and automatically checked; user confirmed download/preview | User restore trial and physical Android file handling |
 | 11 — Week view | Implemented and automatically checked | User/device acceptance |
 
-Code through Epic 11 was pushed on 5 December. This does not by itself establish live-site or user acceptance. Last recorded full automated check: 57 unit tests plus the browser suites in [Epic 11 evidence](../implementation-artifacts/spec-11-week-overview.md). No application tests were rerun for this reconciliation.
+Code through Epic 11 was pushed on 5 December; documentation, acceptance evidence and a small code cleanup were pushed on 6 December. The published ten-task check passed on 6 December; after cleanup, 57 unit tests and local week, timetable and ten-task browser checks passed. See [cleanup evidence](../implementation-artifacts/spec-cautious-calendar-cleanup.md) and the [process index](../../PROCESS.md). These checks do not establish physical-device or external user acceptance.
 
 Complete calendar acceptance, including the approved extensions, before implementing AI. [PRD](prds/prd-smart-to-do-2026-09-27/prd.md) owns requirements; [implemented architecture](architecture/smart-to-do.md) describes current technical boundaries. Historical decision dates below are retained deliberately.
 

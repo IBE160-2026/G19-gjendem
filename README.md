@@ -71,6 +71,8 @@ AI remains **Epic 6**, after calendar acceptance. Provider, costs, server-side c
 
 ## Find your way around
 
+Start with the [development process and evidence index](PROCESS.md) for requirements-to-code/test traceability, human direction of AI, review corrections and the remaining acceptance work.
+
 | Location | Contents |
 | --- | --- |
 | `app/` | Application code, assets, tests and [detailed app guide](app/README.md) |
