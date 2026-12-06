@@ -34,3 +34,5 @@
 - [x] 2026-12-05 [Ukeoversikt](987-2026-12-05-21-08-38-ukeoversikt.md) — PC-/mobilutforming godkjent; Epic 11 implementert, uavhengig gjennomgått og automatisk testet (løst lokalt 2026-12-05).
 
 - [ ] 2026-12-05 [Ukeoversikt](987-2026-12-05-21-08-38-ukeoversikt.md) — Brukeren prøver ukevisningen og godkjenner arbeidsflyten, inkludert faktisk Android Chrome med berøring, tastatur og rotering. Automatiske kontroller er ferdige.
+
+- [ ] 2026-12-06 [Dokumentasjon](986-2026-12-06-19-42-20-dokumentasjon-samordning.md) — Neste foreslåtte rydderunde: forenkle README og samle sporbarhet fra krav/story til kode, test og konkrete KI-beslutninger. Brief, PRD og epic-status er samordnet.
