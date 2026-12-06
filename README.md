@@ -53,7 +53,7 @@ node app/week-check.mjs
 
 Browser checks use fictional data in isolated profiles. They do not use your saved calendar. Screenshots and other generated test results are ignored by Git.
 
-**Latest verification, 6 December 2026:** The [ten-task calendar check](_bmad-output/implementation-artifacts/epic-5-calendar-acceptance.md) passed on the published app at PC and mobile widths. On 5 December, 57 unit tests and the feature browser checks passed; see [verification and review evidence](_bmad-output/implementation-artifacts/spec-11-week-overview.md). These are automated checks, not external user trials.
+**Latest verification, 6 December 2026:** After the [small code cleanup](_bmad-output/implementation-artifacts/spec-cautious-calendar-cleanup.md), all 57 unit tests, week and timetable browser checks, and the ten-task calendar check passed locally at the documented PC/mobile widths. Earlier the same day, the [ten-task check also passed on the published app](_bmad-output/implementation-artifacts/epic-5-calendar-acceptance.md). See [Epic 11 evidence](_bmad-output/implementation-artifacts/spec-11-week-overview.md) for the broader 5 December checks. These are automated checks, not external user trials.
 
 ## Storage and limitations
 
