@@ -2,7 +2,7 @@
 
 - [ ] 2026-11-23 [Utseende sluttkontroll](994-2026-11-23-21-05-46-utseende-sluttkontroll.md) — Ta med nettleserens egen zoom-meny i manuell Epic 5-kontroll. PC-bredder og et 200 prosent tilsvarende visningsområde er testet automatisk.
 
-- [ ] 2026-10-31 [Vercel-publisering](999-2026-10-31-12-19-37-vercel-publisering.md) — Test redigering på publisert side. Oppretting og lagring etter oppdatering er bekreftet av brukeren 2026-10-31.
+- [x] 2026-10-31 [Vercel-publisering](999-2026-10-31-12-19-37-vercel-publisering.md) — Test redigering på publisert side. Oppretting og lagring etter oppdatering er bekreftet av brukeren 2026-10-31. Redigering og lagring automatisk verifisert på publisert side ved 1440/390px (løst 2026-12-06; se Epic 5-kontrollen).
 - [x] 2026-10-31 [Vercel-publisering](999-2026-10-31-12-19-37-vercel-publisering.md) — GitHub CLI installert og innlogget; tilgang til prosjektet bekreftet (løst 2026-10-31).
 
 
@@ -10,7 +10,7 @@
 
 
 - [x] 2026-11-02 [PRD-oppdatering](998-2026-11-02-12-00-00-prd-oppdatering.md) — FR-17–18 og Story 1.1–1.4 ferdig med samlet lokal Epic 1-akseptanse og dokumenterte tester (løst 2026-11-23). Kalenderens samlede brukertester og produksjonskontroller er egne punkter.
-- [ ] 2026-11-02 [PRD-oppdatering](998-2026-11-02-12-00-00-prd-oppdatering.md) — Fullføre ti-oppgavers akseptansetest og to eksterne brukertester før KI-trinnet.
+- [ ] 2026-11-02 [PRD-oppdatering](998-2026-11-02-12-00-00-prd-oppdatering.md) — Samlet menneskelig akseptanse og to eksterne brukertester gjenstår før KI-trinnet. Automatisk ti-oppgavers kontroll bestod på publisert side 2026-12-06; brukeren kan be to personer teste, og oppdrag/resultatskjema er klart i epic-5-user-trials.md.
 
 - [x] 2026-11-02 [Mobil-epic](997-2026-11-02-19-37-28-mobil-epic.md) — Skjermgrenser, nettbrett og primærtestenhet avklart; PRD/UX samordnet og Stories 7.1–7.4 implementert lokalt (løst 2026-11-29).
 
@@ -36,3 +36,5 @@
 - [ ] 2026-12-05 [Ukeoversikt](987-2026-12-05-21-08-38-ukeoversikt.md) — Brukeren prøver ukevisningen og godkjenner arbeidsflyten, inkludert faktisk Android Chrome med berøring, tastatur og rotering. Automatiske kontroller er ferdige.
 
 - [ ] 2026-12-06 [Dokumentasjon](986-2026-12-06-19-42-20-dokumentasjon-samordning.md) — Gjenstår: samle sporbarhet fra krav/story til kode, test og konkrete KI-beslutninger. Brief, PRD og epic-status er samordnet, og README er forenklet 6. desember med publisert applenke.
+
+- [ ] 2026-12-06 [Kalenderakseptanse](985-2026-12-06-19-57-28-kalender-akseptanse.md) — Story 5.3: en annen person skal starte appen og kjøre testene i et rent miljø kun etter README. Ikke gjennomført ennå.
