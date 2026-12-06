@@ -2,18 +2,18 @@
 title: "PRD: Smart To-Do"
 status: final
 created: 2026-09-27
-updated: 2026-11-02
+updated: 2026-12-06
 ---
 
 # PRD: Smart To-Do
 
 ## 1. Purpose and users
 
-This PRD translates the [product brief](../../../../product-brief.md) into requirements for a solo IBE160 project. The 2 November revision incorporates approved category, appearance, holiday, past-unfinished review and publication decisions. Earlier reviews and plans remain historical where they differ from these requirements. See [UX behaviour](../../ux-designs/ux-smart-to-do-2026-09-27/EXPERIENCE.md), the [approved stories](../../epics-and-stories-overview.md) and [implementation records](../../../implementation-artifacts/) for context. Requirements describe the agreed target; section 7 separately records delivery and verification status.
+This PRD translates the [product brief](../../../../product-brief.md) into requirements for a solo IBE160 project. The 6 December reconciliation aligns delivery status with approved increments through Epic 11; dated extensions below retain the original decision trail. Earlier reviews and plans remain historical where they differ from these requirements. See [UX behaviour](../../ux-designs/ux-smart-to-do-2026-09-27/EXPERIENCE.md), the [approved stories](../../epics-and-stories-overview.md) and [implementation records](../../../implementation-artifacts/) for context. Requirements describe the agreed target; section 7 separately records delivery and verification status.
 
 Smart To-Do gives people one calendar overview of personal tasks across work, family and studies. Matthew is the first user: he currently uses work notes, a mobile calendar and memory, and finds it difficult to maintain an overview. The app supports personal organisation, not team administration.
 
-**Confirmed platform:** A simple web app primarily used in a PC browser, available locally and published on Vercel at [Smart To-Do](https://g19-gjendem.vercel.app/), without app login. Tasks, categories and appearance settings stay in the current browser profile and site address. Localhost and the published site have separate data; publication does not transfer existing tasks or synchronise devices. Clearing site data can remove saved data; the app must explain this limitation. The [technical addendum](addendum.md) records storage and deployment details. External AI connectivity remains Stage 2 work.
+**Confirmed platform:** A simple web app used in PC and mobile browsers, available locally and published on Vercel at [Smart To-Do](https://g19-gjendem.vercel.app/), without app login. Tasks, categories and appearance settings stay in the current browser profile and site address. Localhost and the published site have separate data; publication does not transfer existing tasks or synchronise devices. Clearing site data can remove saved data; the app must explain this limitation. The [technical addendum](addendum.md) records storage and deployment details. External AI connectivity remains Stage 2 work.
 
 **Confirmed interface language:** Norwegian Bokmål. Buttons, field labels, status messages and error messages use Norwegian Bokmål. The first version supports this language only; project documentation remains in English.
 
@@ -54,7 +54,7 @@ Smart To-Do gives people one calendar overview of personal tasks across work, fa
 - **FR-15 — Appearance:** "Tilpass utseende" lets the user choose colours around the calendar and inside its day cells, a personal background image around the calendar, and one continuous image behind the whole month grid. Images fill their area and may be cropped. Changes preview immediately; Save retains them after reopening, Cancel restores saved appearance, and Reset previews the standard appearance until saved. The two images can be removed independently. These actions never delete tasks or categories. Invalid images and storage failures give understandable feedback without replacing saved preferences. Dates, task text, category labels, today marking and conflict cues remain readable over colours and images.
 - **FR-16 — Norwegian holidays:** Show the 12 named annual Norwegian holidays with a red date, names below the date and a small Norwegian flag at the bottom-right of the cell. Include fixed and Easter-relative holidays, preserve both names if dates coincide, and permit normal task entry. Apply current annual rules for 1900–2099; explain when the displayed year falls outside coverage. This is not a historical legal calendar or a full official flag-day calendar; ordinary Sundays and holiday eves are not separately marked. Holiday information is not stored as user tasks.
 
-### Review past unfinished tasks — approved, not yet implemented
+### Review past unfinished tasks — implemented; local acceptance recorded
 
 - **FR-17 — Opening review:** When the calendar opens, show a notice only if incomplete tasks dated before the current local date exist. Include their count. Today's, undated and completed tasks do not qualify. Let the user review all qualifying tasks together, oldest task date first, in a near-full-screen window. Each task has "Lagre som utført" and "Endre". Editing occurs inside that window; successful saves update the list and count while keeping the window open for remaining tasks. Cancellation preserves saved data. Close after the last qualifying task is resolved or via the upper-left cross; outside clicks and Escape do not dismiss the window. Closing with the cross changes no tasks, and remaining qualifying tasks trigger the notice next time the calendar opens. Failed saves retain the task and draft.
 - **FR-18 — Review refresh:** Recalculate the count across local midnight and on return after inactivity without forcing the review window open or moving focus. Other-tab updates must not discard unsaved drafts; defer disruptive refreshes and retain stale-edit protection. These are in-app notices, not background or operating-system reminders.
@@ -97,23 +97,25 @@ The agreed scope excludes task sharing, team administration, account synchronisa
 
 **Calendar planning:** Category behaviour is implemented. Epic 1 / FR-17–18 is implemented and locally accepted as of 23 November 2026; see [acceptance evidence](../../../implementation-artifacts/epic-1-acceptance.md). Calendar-wide user acceptance remains separate work.
 
-**Ideas for later consideration — not approved requirements:** Week view and week numbers; task copying; drag-to-reschedule with undo; multiple-category selection; export/import backup; and advance reminders. These came from brainstorming inspired by Google Calendar. Matthew selects any additions before they become scoped stories or alter the calendar acceptance boundary. They are not promised by this PRD. AI retains Epic 6 and follows calendar acceptance. Recurrence was separately approved on 29 November 2026.
+**Ideas for later consideration — not approved requirements:** Week numbers; task copying; drag-to-reschedule with undo; multiple-category selection; and advance reminders. These brainstormed ideas are not promised by this PRD. Matthew must select additions before they become scoped stories.
+
+Week view and manual backup/replacement are approved and implemented in Epics 11 and 10. Recurrence was approved in Epic 8 on 29 November. AI remains Epic 6 and follows calendar acceptance.
 
 **Deferred AI decisions:** After Stage 1 acceptance, Matthew and the developer will select the provider, connection approach, cost limit and exact data sent. Credentials must stay on the server, outside committed code and browser JavaScript. Before Stage 2 implementation, define a clearly labelled fixed-suggestion test mode that runs without the owner's key or a paid account, plus 20 fictional inputs and written expected-category criteria. Test mode verifies the interaction and failure paths; it does not measure live AI accuracy. These are pending planning obligations, not implemented functionality.
 
-## 7. Delivery status and next work — 2 November 2026
+## 7. Delivery status and next work — 6 December 2026
 
-**Implemented increments:** Task creation/editing/deletion and descriptions; completion/reopening; local saving; month and expanded-day views; four default categories; upcoming sidebar; optional times, conflict rules and time chooser; undated list; recoverable cleanup and Fullført. See [implementation records](../../../implementation-artifacts/) and [test instructions](../../../../README.md#run-tests). These increments do not establish that all Stage 1 acceptance targets have passed.
+**Implemented:** Core task/date/time workflows and local persistence; categories; past-unfinished review; custom appearance; holidays; responsive layouts; recurrence (FR-20), search (FR-21), backup/replacement (FR-22) and week view (FR-23). Epics 1–4 have local acceptance records; Story 3.5 has user visual acceptance. Epics 7–11 have implementation and automated evidence, with remaining user/device acceptance distinguished in the [current epic overview](../../epics-and-stories-overview.md).
 
-**Additional delivered increments:** Category filtering, custom categories and editing names/colours (FR-8); saved appearance previews and continuous grid photo (FR-15); named Norwegian holidays with Norwegian flags (FR-16); and Vercel publication linked in README. Checked against current code and implementation records on 2 November.
+**Verification evidence:** The latest recorded run on 5 December passed 57 unit tests and week, recurrence, search, appearance, timetable, backup-boundary, desktop-fit and responsive browser checks. See [Epic 11 evidence](../../../implementation-artifacts/spec-11-week-overview.md). This documentation-only reconciliation did not rerun tests. Earlier counts in dated records describe their earlier revisions. Pushing code is not evidence of a complete live-site acceptance run.
 
-**Verification evidence:** The 18 October work recorded 24 passing model/appearance/holiday unit tests and browser checks for core task flows and holidays. These are historical recorded results, not a new full test run for this document revision. On 31 October the published address returned HTTP 200 with the expected app, and Matthew confirmed task creation and persistence after refreshing the published page. Published editing and a full production acceptance run are not yet verified. No completed two-user trial or ten-task acceptance report is claimed.
+**Remaining Stage 1 work:** Epic 5's ten-task run, two external user trials and clean-environment assessor startup; physical Android interaction checks; broader published-site acceptance and user acceptance of the newer workflows. No completed external trial or full calendar acceptance is claimed.
 
-**Remaining Stage 1 work (updated 23 November):** Complete the ten-task acceptance run, two external user trials, published-site checks and final usability, reliability and assessor-startup checks. Epic 1 is complete locally. Maintain testable stories for remaining work and link results to requirements; do not recreate delivered category/appearance/holiday features.
-
-**Stage 2:** Not implemented. Detailed planning and implementation follow calendar completion. No AI service, evaluation result or test mode is claimed as delivered.
+**Stage 2:** AI provider, service connection, costs, server-side credentials, fixed-suggestion assessor mode and 20-input live evaluation remain deferred. The provisional Epic 6 stories exist; detailed implementation planning follows calendar acceptance.
 
 **Change record:**
+
+- **6 December 2026:** Documentation reconciliation only: removed stale pending/excluded labels for delivered work, retained dated history, linked current architecture and assigned FR-23 to the already-approved week requirement. No new feature scope or acceptance result.
 
 - **23 November 2026 — appearance:** Epic 3 / FR-15 locally accepted with [combined evidence](../../../implementation-artifacts/epic-3-acceptance.md). Consolidated the delivered independent surrounding/grid photos, reset and preservation rules in Stories 3.1–3.4. No new requirements or production/user-trial acceptance claimed.
 
@@ -162,6 +164,6 @@ Compare both raw stores with the preview snapshot under task→appearance Web Lo
 
 ## Week overview requirement — approved 5 December 2026
 
-Måned/Uke switches presentation of the same saved tasks without writes; month remains the initial/default view. The Monday–Sunday week contains the selected day, otherwise the shown date. Arrows move seven local days in week mode; I dag uses actual local today; returning to month uses the anchor month. Disable unavailable dates/navigation at years 1000/9999. View selection is memory-only.
+FR-23: Måned/Uke switches presentation of the same saved tasks without writes; month remains the initial/default view. The Monday–Sunday week contains the selected day, otherwise the shown date. Arrows move seven local days in week mode; I dag uses actual local today; returning to month uses the anchor month. Disable unavailable dates/navigation at years 1000/9999. View selection is memory-only.
 
 Desktop provides seven aligned day columns, an untimed section and a shared scrollable 24-hour timetable initially at noon. Exact start/end times stay readable; crowded hours grow together across columns. Mobile stacks seven chronological day agendas, untimed before time-sorted tasks, without horizontal page scrolling. Both retain empty days, today, named holidays/flags, category colours/filtering, completion/cleanup, descriptions, recurrence exceptions and conflicts across hidden categories. Reuse the guarded editor and coherent cached storage pair; failed/stale saves retain drafts, and refresh/resize preserve the active editor. No drag/drop, multi-day duration, cloud or AI scope is added.

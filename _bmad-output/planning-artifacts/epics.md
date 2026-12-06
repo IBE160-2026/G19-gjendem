@@ -1,6 +1,6 @@
 ---
 title: Smart To-Do — detailed calendar stories
-status: draft
+status: historical-planning-snapshot
 created: 2026-10-13
 updated: 2026-11-23
 stepsCompleted: [step-01-validate-prerequisites, step-02-design-epics]
@@ -16,6 +16,8 @@ inputDocuments:
 ---
 
 # Smart To-Do — Epic Breakdown
+
+> Historical detailed planning snapshot, retained on 6 December 2026. Incomplete workflow markers below describe this earlier document, not current delivery. Use [epics-and-stories-overview.md](epics-and-stories-overview.md) for current status and linked implementation specs for later acceptance criteria. No historical workflow completion is being invented.
 
 ## Overview
 

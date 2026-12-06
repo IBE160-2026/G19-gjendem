@@ -3,7 +3,7 @@ name: Smart To-Do
 description: A calm personal calendar with colour-coded tasks and expandable days.
 status: draft
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-06
 sources:
   - ../../prds/prd-smart-to-do-2026-09-27/prd.md
   - ../../../../product-brief.md
@@ -78,6 +78,9 @@ components:
     foreground: '{colors.primary-text}'
     radius: '{rounded.md}'
 ---
+
+> **Reading guide — 6 December 2026:** Original foundation values below are historical where dated appearance/mobile/week extensions supersede them. Current delivery and pending acceptance are in the [epic overview](../../epics-and-stories-overview.md). The draft marker records the unclosed original UX workflow, not absence of implemented features.
+
 
 ## Brand & Style
 

@@ -2,13 +2,15 @@
 title: "Smart To-Do Experience"
 status: draft
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-06
 sources:
   - ../../prds/prd-smart-to-do-2026-09-27/prd.md
   - ../../../../product-brief.md
   - .memlog.md
   - mockups/smart-todo-skisse.html
 ---
+
+> **Reading guide — 6 December 2026:** The foundation records the original desktop design; dated extensions below describe later approved appearance, mobile and week behaviour. They supersede conflicting foundation wording. Current delivery and remaining user/device acceptance are in the [epic overview](../../epics-and-stories-overview.md). The draft marker is retained because this document's original full UX workflow was not formally closed; it does not mean all described features are unimplemented.
 
 # Smart To-Do — Experience
 

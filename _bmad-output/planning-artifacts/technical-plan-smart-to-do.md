@@ -1,10 +1,12 @@
 ---
 title: "Smart To-Do: technical plan"
-status: draft
+status: historical-proposal
 created: 2026-09-27
 ---
 
 # Smart To-Do: technical plan
+
+> Historical proposal from 27 September 2026, retained for process traceability. The current app uses plain browser modules and a small Node static server, not the proposed Vite starter. Storage, time/conflict rules and mobile support were subsequently implemented. See [implemented architecture](architecture/smart-to-do.md) and [current epic status](epics-and-stories-overview.md). The text below records the earlier plan, not outstanding implementation decisions.
 
 This is a proposed build sequence for Matthew's solo project, not a finalized BMAD architecture or an implemented application. Requirements: [PRD](prds/prd-smart-to-do-2026-09-27/prd.md). Appearance and behaviour: [DESIGN](ux-designs/ux-smart-to-do-2026-09-27/DESIGN.md) and [EXPERIENCE](ux-designs/ux-smart-to-do-2026-09-27/EXPERIENCE.md).
 

@@ -1,15 +1,31 @@
 ---
 title: Smart To-Do — remaining epics and stories
 created: 2026-10-13
-updated: 2026-11-02
+updated: 2026-12-06
 status: approved-overview
 ---
 
-# Remaining epics and stories
+# Epics and stories — current status
 
-This records the overview approved by Matthew on 13 October 2026. It covers remaining work, not functionality already delivered. Story IDs below are planning references; detailed acceptance criteria and implementation decisions still need to be written before development. This is not a completed detailed BMAD story workflow.
+This is the current delivery overview, reconciled on 6 December 2026. It began with the six-epic plan approved on 13 October; later approved extensions retain their IDs and dated scope below. Implementation evidence is in the linked specs/acceptance records. The older detailed `epics.md` is a historical planning snapshot, not a competing current backlog.
 
-Complete and test the calendar (Epics 1–5) before selecting or implementing the AI solution (Epic 6). Existing functionality is recorded in the [PRD](prds/prd-smart-to-do-2026-09-27/prd.md) and [implementation records](../implementation-artifacts/).
+| Epic | Current status | Remaining acceptance/work |
+| --- | --- | --- |
+| 1 — Past unfinished tasks | Implemented, locally accepted | Included in calendar-wide trials |
+| 2 — Categories | Implemented, locally accepted | Included in calendar-wide trials |
+| 3 — Appearance | Implemented, locally accepted; 3.5 visually approved | Browser zoom and overall usability checks |
+| 4 — Holidays | Implemented, locally accepted | Included in calendar-wide trials |
+| 5 — Calendar acceptance | Pending | Ten-task run, two external users, clean-environment startup |
+| 6 — AI | Deferred; provisional stories only | Provider, costs, credentials, test mode and live evaluation after calendar acceptance |
+| 7 — Responsive layouts | 7.1–7.4 implemented; automated 7.5 checks recorded | Physical Android Chrome touch/keyboard/rotation |
+| 8 — Recurrence | Implemented and automatically checked | User/device acceptance |
+| 9 — Search | Implemented and automatically checked | User/device acceptance |
+| 10 — Backup | Implemented and automatically checked; user confirmed download/preview | User restore trial and physical Android file handling |
+| 11 — Week view | Implemented and automatically checked | User/device acceptance |
+
+Code through Epic 11 was pushed on 5 December. This does not by itself establish live-site or user acceptance. Last recorded full automated check: 57 unit tests plus the browser suites in [Epic 11 evidence](../implementation-artifacts/spec-11-week-overview.md). No application tests were rerun for this reconciliation.
+
+Complete calendar acceptance, including the approved extensions, before implementing AI. [PRD](prds/prd-smart-to-do-2026-09-27/prd.md) owns requirements; [implemented architecture](architecture/smart-to-do.md) describes current technical boundaries. Historical decision dates below are retained deliberately.
 
 ## Epic 1 — Review past unfinished tasks
 
@@ -82,11 +98,11 @@ No AI provider, model or implementation has been selected. Free-text interpretat
 
 See [Epic 7 details and acceptance criteria](epic-7-responsive-calendar.md). Implementation follows the approved scope and PRD/UX reconciliation. See ../implementation-artifacts/epic-7-verification.md for evidence and remaining device acceptance; no synchronisation features were added.
 
-## Planned extensions — approved for the backlog on 29 November 2026
+## Later extensions — approved from 29 November 2026
 
 The user asked to save the following overview to GitHub. Epic 11 received approved desktop/mobile behaviour on 5 December; its numbered stories follow below. Epics 9–10 are also detailed below. The user subsequently authorised Epic 8 first and confirmed monthly/stop semantics, superseding the earlier suggested Android-first/backup-first sequence without closing Epic 5/7 checks. Epic 8 is implemented locally after independent review; user acceptance remains; see its detailed delivery record. Epic 6 remains the existing AI epic and is not duplicated here.
 
-| Epic | User benefit | Scope to refine before implementation |
+| Epic | User benefit | Delivered scope |
 | --- | --- | --- |
 | **8 — Recurring tasks** | Enter regular work, family or study activities once. | Daily/weekly/fortnightly/monthly recurrence, individual occurrence changes and explicit stop; implemented locally, review complete, user acceptance pending. |
 | **9 — Task search** | Find a task without remembering its date. | Local title/description search, completed filter and grouped monthly recurrence results implemented; user acceptance pending. |
@@ -115,7 +131,7 @@ The approved backup spec supersedes the earlier open import policy: the user cho
 - **10.1 Download the saved calendar:** versioned UTF-8 JSON with finite tasks/series/exceptions, category identities/overrides and saved colours/photos, including completed/tidied records. Preserve safe compatible task fields; never export a silent empty substitute for corrupt storage.
 - **10.2 Preview and explicitly replace:** validate the entire file and JPEGs under a 12 MiB cap; explain task/activity/category counts and appearance, offer download of current state and require Erstatt kalenderen confirmation. No merging; preview/cancel do not write.
 - **10.3 Recover consistently:** task→appearance Web Locks, raw preview comparison, durable before-image journal, rollback on all write/commit failures and interrupted-startup recovery. Block normal writes if recovery cannot finish; never guess from a malformed journal. Resolve all drafts and pending image work first.
-- **10.4 Verify and accept:** round-trip/replacement, corruption/version/read/quota errors at every step, rollback retry, interrupted startup, stale tabs and responsive desktop/mobile download/import evidence use isolated fictional data. Physical Android, broader acceptance, push and deployment remain separate.
+- **10.4 Verify and accept:** round-trip/replacement, corruption/version/read/quota errors at every step, rollback retry, interrupted startup, stale tabs and responsive desktop/mobile download/import evidence use isolated fictional data. Physical Android, broader user acceptance and complete published-site acceptance remain open; source was pushed on 5 December.
 
 ## Epic 11 — Week overview (approved 5 December 2026)
 

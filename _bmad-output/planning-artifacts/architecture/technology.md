@@ -1,3 +1,5 @@
+> **Reference only — not Smart To-Do architecture (6 December 2026).** This existing document describes Pytagoras Forlag. It is retained as historical reference, not evidence of services used by this project. See [Smart To-Do implemented architecture](smart-to-do.md) for the actual application. Its original content follows unchanged.
+
 # Website V2 – arkitektur, teknologi og nøkler
 
 Oversikt over `pytagoras-website-v2` (Pytagoras Forlag), skrevet for å kunne gjenskape oppsettet for en annen nettside.

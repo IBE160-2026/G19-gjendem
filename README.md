@@ -125,12 +125,12 @@ Run recurrence checks with `node --test app/recurrence.test.mjs` and, using the 
 - [Product brief](product-brief.md) — purpose, scope, measurable targets and the 6 October feedback response.
 - [PRD](./_bmad-output/planning-artifacts/prds/prd-smart-to-do-2026-09-27/prd.md) — functional requirements. Reconciled on 13 October with approved completion and time rules; includes delivered versus remaining work.
 - [UX design](./_bmad-output/planning-artifacts/ux-designs/ux-smart-to-do-2026-09-27/DESIGN.md) and [interaction design](./_bmad-output/planning-artifacts/ux-designs/ux-smart-to-do-2026-09-27/EXPERIENCE.md).
-- [Epics and stories overview](./_bmad-output/planning-artifacts/epics-and-stories-overview.md) — approved remaining calendar work and deferred AI stage; detailed acceptance criteria are next.
-- [Technical plan](./_bmad-output/planning-artifacts/technical-plan-smart-to-do.md).
+- [Epics and stories overview](./_bmad-output/planning-artifacts/epics-and-stories-overview.md) — current delivery and remaining acceptance work; links to detailed implementation evidence.
+- [Implemented architecture](./_bmad-output/planning-artifacts/architecture/smart-to-do.md) — current modules, storage and deployment boundaries; [historical technical proposal](./_bmad-output/planning-artifacts/technical-plan-smart-to-do.md).
 - [Implementation records](./_bmad-output/implementation-artifacts/) — individual changes, decisions, verification and review notes.
 - [Detailed app guide](app/README.md).
 
-The current implementation uses plain HTML, CSS and JavaScript with a small Node.js server. Historical planning documents describe the plan at the time; implementation records and commits show later decisions. The approved epics/stories overview records remaining work. Detailed story acceptance criteria, reconciliation of the newly approved scope with PRD/UX, and an explicit mapping from tests to PRD requirements are still to be prepared.
+The current implementation uses plain HTML, CSS and JavaScript with a small Node.js server. Historical planning documents describe the plan at the time; implementation records and commits show later decisions. The approved epics/stories overview records remaining work. The 6 December reconciliation aligns the brief, PRD and current epic overview; older planning snapshots are explicitly marked historical. A consolidated requirement-to-test index and remaining calendar/user acceptance are separate follow-up work.
 
 Story 3.5: the bundled mountain image is available independently for surroundings and grid from "Tilpass utseende". Verify with `node app/nature-appearance-check.mjs` from the repository root while the server runs, using the same Playwright setup as other browser checks. Original image provenance is in `_bmad-output/planning-artifacts/ux-designs/story-3-5/README.md`. User visual acceptance was given on 29 November 2026.
 
