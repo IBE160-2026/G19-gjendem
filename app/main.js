@@ -1,8 +1,12 @@
-import {weekDates, weekRange, adjacentWeek, categories, readCategories, addCategory, editCategory, dateKey, validDate, validTimes, conflictingIds, byTime, upcomingGroups, readTasks, addTask, changeTask, archiveCompleted, monthDays, storageKey} from './model.js';
-import {norwegianHolidays, holidayMinYear, holidayMaxYear} from './model.js';
-import {pastUnfinishedTasks} from './model.js';
-import {searchTasks, searchSeriesMonth, normalizeSearch} from './model.js';
-import {addSeries, stopSeries, recurrenceLabels, shiftDate, pastSummary, readState, resolveTasks} from './model.js';
+import {
+  weekDates, weekRange, adjacentWeek, monthDays, dateKey, shiftDate, validDate,
+  categories, readCategories, addCategory, editCategory,
+  validTimes, conflictingIds, byTime, upcomingGroups, pastUnfinishedTasks, pastSummary,
+  readTasks, addTask, changeTask, archiveCompleted, storageKey, readState, resolveTasks,
+  norwegianHolidays, holidayMinYear, holidayMaxYear,
+  searchTasks, searchSeriesMonth, normalizeSearch,
+  addSeries, stopSeries, recurrenceLabels
+} from './model.js';
 import {appearanceHasDraft} from './appearance.js';
 import {exportBackup,readBackupFile,capture,backupSummary,replacement} from './backup.js';
 import {calendarStorage,calendarWrite,refreshStorage,replaceSaved,journalKey} from './restore-storage.js';
@@ -67,6 +71,9 @@ function taskRanges() {
 let categoryList = [];
 let selectedCategory = '';
 const visibleTasks = () => tasks.filter(t => !selectedCategory || t.category === selectedCategory);
+function tasksForDate(date) {
+  return visibleTasks().filter(task => task.date === date && !task.archived).sort(byTime);
+}
 let blocked = false;
 let dirty = false;
 let categoryDirty = false;
@@ -218,7 +225,7 @@ function drawMonth(holidays) {
         const holidayLabel=element('p',names,'holiday-name');holidayLabel.title=names;cell.append(holidayLabel);
         const flag=element('span',undefined,'holiday-flag');flag.setAttribute('aria-hidden','true');cell.append(flag);
       }
-      const dayTasks=visibleTasks().filter(t => t.date === date && !t.archived).sort(byTime);
+      const dayTasks = tasksForDate(date);
       for (const [index,task] of dayTasks.entries()) {
         const card=taskCard(task,'month');
         if(index>=2)card.classList.add('month-overflow');
@@ -268,7 +275,7 @@ function drawWeek() {
     const holidays=norwegianHolidays(Number(date.slice(0,4))).get(date);
     if(holidays){heading.append(element('p',holidays.join(' · '),'holiday-name'));const flag=element('span',undefined,'holiday-flag');flag.setAttribute('aria-hidden','true');heading.append(flag);}
     day.append(heading);
-    const items=visibleTasks().filter(t=>t.date===date&&!t.archived).sort(byTime);
+    const items = tasksForDate(date);
     const untimed=element('section',undefined,'week-untimed');untimed.append(element('h4','Uten klokkeslett'));
     for(const task of items.filter(t=>!t.start))untimed.append(taskCard(task,'week'));
     if(!items.some(t=>!t.start))untimed.append(element('p',blocked?'Oppgavene kunne ikke leses.':selectedCategory?'Ingen i valgt kategori.':'Ingen oppgaver.','day-help'));
@@ -608,7 +615,7 @@ function drawDay() {
   const timetable = element('section'); timetable.append(element('h4', 'Timeplan'));
   timetable.append(element('p', 'Trykk på et klokkeslett for å legge til. Du velger sluttiden selv.', 'day-help'));
   const timeline = element('div', undefined, 'timeline'); timeline.tabIndex = 0; timeline.setAttribute('aria-label', 'Timeplan for hele dagen');
-  const dated = visibleTasks().filter(t => t.date === expandedDate && !t.archived).sort(byTime);
+  const dated = tasksForDate(expandedDate);
   for (let hour = 0; hour < 24; hour++) {
     const time = `${String(hour).padStart(2, '0')}:00`;
     const slot = element('div', undefined, 'time-slot'); slot.dataset.hour = String(hour);
