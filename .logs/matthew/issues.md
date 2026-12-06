@@ -35,6 +35,6 @@
 
 - [ ] 2026-12-05 [Ukeoversikt](987-2026-12-05-21-08-38-ukeoversikt.md) — Brukeren prøver ukevisningen og godkjenner arbeidsflyten, inkludert faktisk Android Chrome med berøring, tastatur og rotering. Automatiske kontroller er ferdige.
 
-- [ ] 2026-12-06 [Dokumentasjon](986-2026-12-06-19-42-20-dokumentasjon-samordning.md) — Gjenstår: samle sporbarhet fra krav/story til kode, test og konkrete KI-beslutninger. Brief, PRD og epic-status er samordnet, og README er forenklet 6. desember med publisert applenke.
+- [x] 2026-12-06 [Dokumentasjon](986-2026-12-06-19-42-20-dokumentasjon-samordning.md) — Samlet sporbarhet fra krav/story til kode, test og konkrete KI-beslutninger er dokumentert i PROCESS.md og lenket fra README (løst 2026-12-06). Etterfølgende sammenfatninger er merket, og reelle bruker-/enhetstester er fortsatt åpne.
 
 - [ ] 2026-12-06 [Kalenderakseptanse](985-2026-12-06-19-57-28-kalender-akseptanse.md) — Story 5.3: en annen person skal starte appen og kjøre testene i et rent miljø kun etter README. Ikke gjennomført ennå.

@@ -16,3 +16,19 @@ Uavhengig dokumentkontroll fant to formuleringer som ble rettet. Kontrollerte re
 ### Åpne punkter
 - README er forenklet. Samlet sporbarhet fra krav/story til kode, test og konkrete KI-beslutninger gjenstår som eget arbeid.
 - Tidligere åpne kalender-/bruker-/Android-tester og KI-planlegging består i issues.md; ingen nye akseptanser er hevdet.
+
+## 2026-12-06 kl. 20:44 — Matthew
+
+### Oppgave
+Fullføre dokumentasjon av eksisterende utviklingsprosess før videre arbeid.
+
+### Plan
+Samle krav, stories, kode, tester, brukerens styring av KI og dokumenterte rettinger i en kildebasert oversikt. Beholde historiske dokumenter og markere forskjellen mellom etterfølgende sammenfatning og opprinnelig planlegging.
+
+### Resultat
+Commit `d1fe7495f0858d19b53fd7f7bf326aaf72accbc7` oppretter PROCESS.md med koblinger for FR-1–23 og NFR-1–3, alle elleve epics og tidligere kjernesnitt. Åtte eksempler på brukerens styring er merket som sammendrag, med dokument-/commitbelegg. Fem konkrete test-/reviewrettinger er knyttet til oppbevarte funn og tester. Dokumentet beskriver begrensningene: ingen komplett rå chatlogg, ingen oppdiktede PR-er eller historiske beslutninger, ingen ekstern akseptanse som ikke er utført. README lenker til oversikten; epic-tabellens utdaterte ti-oppgavers-status er korrigert.
+
+Alle relative fillenker i de tre endrede dokumentene finnes, og refererte eksisterende filer er versjonert. Alle oppgitte commitreferanser finnes i Git. `git diff --check` bestod. Første lenkekontroll via Windows Python-alias lot seg ikke starte; kontrollen ble gjennomført med Node. Ingen appkode endret eller app-tester kjørt på nytt. Sporbarhetspunktet er lukket i issues.md. Lagret lokalt; ikke pushet i denne økten.
+
+### Åpne punkter
+Ingen nye dokumentasjonsmangler fra denne oppgaven. Faktiske brukertester, Android-kontroll, ren README-oppstart og KI-planlegging gjenstår som allerede registrert. Nye resultater må føres når arbeidet faktisk utføres.
