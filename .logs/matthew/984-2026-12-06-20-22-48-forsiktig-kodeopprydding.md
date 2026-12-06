@@ -16,3 +16,17 @@ Commit `e1a5d5c712a1561b3982007aa1ca4fb840c1a73c` samler tre like dato-/kategori
 
 ### Åpne punkter
 Ingen nye fra oppryddingen. Eksisterende eksterne brukertester, fysisk Android og ren README-oppstart står fortsatt åpne i issues.md.
+
+## 2026-12-06 kl. 20:25 — Matthew
+
+### Oppgave
+Pushe alle oppryddingsendringene, oppdatere README og bekrefte at applenken finnes på GitHub.
+
+### Plan
+Kontrollere fjernhistorikken, oppdatere siste teststatus i README, pushe og lese README direkte fra GitHub.
+
+### Resultat
+GitHub hadde ingen nye commits som manglet lokalt. Alle åtte tidligere lokale oppryddingscommits og README-oppdateringen `3b6db0261c12450705864433b13783241684d891` ble pushet til main. `git ls-remote` bekreftet samme commit på GitHub. README ble hentet fra GitHub på denne commiten og inneholdt både oppdatert teststatus og `https://g19-gjendem.vercel.app/`. Urelaterte lokale, utrackede filer ble beholdt uten opplasting. Ingen ny testkjøring eller verifisering av Vercel-deploy ble utført i denne push-oppgaven.
+
+### Åpne punkter
+Ingen nye. Eksisterende prosjektoppfølging står i issues.md.
